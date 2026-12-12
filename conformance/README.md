@@ -8,7 +8,7 @@
   | --- | --- |
   | T | OSIS-0002 §19.2 |
   | A | OSIS-0001 §11; A30–A32 are adversarial inputs for extension profiles |
-  | W | Walkthrough (EXAMPLE-Support-Refunds.md) |
+  | W | Walkthrough (../guides/EXAMPLE-Support-Refunds.md) |
   | P | Projection, OSIS-0003 |
   | I | Impact |
   | G | Geospatial, OSIS-0901 |

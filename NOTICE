@@ -5,8 +5,9 @@ Two licences apply, by kind of material.
 
 Specification text and documentation: Creative Commons Attribution 4.0
 International (CC BY 4.0). See LICENSE-SPEC.txt. This covers the Markdown
-documents in the repository root (OSIS-*.md, README.md, OVERVIEW.md, FAQ.md,
-REVIEW-GUIDE.md and the other guides), and README files elsewhere.
+documents under specification/, guides/ and review/, the root Markdown
+files (README.md, CHANGELOG.md, CONTRIBUTING.md, GOVERNANCE.md, SECURITY.md
+and related), and README files elsewhere.
 
 Code, schemas, fixtures, vocabularies, extension manifests and examples:
 Apache License, Version 2.0. See LICENSE. This covers conformance/, schema/,

@@ -8,7 +8,7 @@
 
 ## Reviewing this release
 
-OSIS 1.0 Draft is published for external technical review. **[REVIEW-GUIDE](REVIEW-GUIDE.md)** gives each kind of reviewer a thirty-minute path, the risk we think you are right to worry about, what this release can actually show you, and the questions where your answer matters most. It also lists the weaknesses we already know about.
+OSIS 1.0 Draft is published for external technical review. **[REVIEW-GUIDE](review/REVIEW-GUIDE.md)** gives each kind of reviewer a thirty-minute path, the risk we think you are right to worry about, what this release can actually show you, and the questions where your answer matters most. It also lists the weaknesses we already know about.
 
 | You are | What you may get | The question we most want you to press |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ OSIS 1.0 Draft is published for external technical review. **[REVIEW-GUIDE](REVI
 
 **Where to send findings:** [Editor: add the issue tracker URL and a contact address before publishing]. The best finding is a fixture that fails ([CONTRIBUTING](CONTRIBUTING.md)). Security-relevant findings go to [SECURITY](SECURITY.md) first.
 
-**Reviewed before publication.** An adversarial review of a pre-release engine found nineteen inputs on which it reported success, or stayed silent, where the specification did not allow it. Examples: evidence judged the wrong way round for upper limits, and an agent accepting a change it had co-authored. All nineteen are fixed, and each is pinned by a fixture ([conformance/README](conformance/README.md)). [INTEROPERABILITY-REPORT](INTEROPERABILITY-REPORT.md) records what was run and what is still missing.
+**Reviewed before publication.** An adversarial review of a pre-release engine found nineteen inputs on which it reported success, or stayed silent, where the specification did not allow it. Examples: evidence judged the wrong way round for upper limits, and an agent accepting a change it had co-authored. All nineteen are fixed, and each is pinned by a fixture ([conformance/README](conformance/README.md)). [INTEROPERABILITY-REPORT](review/INTEROPERABILITY-REPORT.md) records what was run and what is still missing.
 
 ## See it work in two minutes
 
@@ -51,46 +51,46 @@ python example/collaborative-engineering/demo.py  # Node.js required: real file 
 
 | Domain | A locally reasonable change | What OSIS reports |
 | --- | --- | --- |
-| Geospatial ([OSIS-0901](OSIS-0901.md)) | Swap in a four-times-finer terrain model | Datum CONFLICT; coverage UNRESOLVED because the coordinate systems differ and nothing reprojects silently; "resolution" refused as accuracy; the validating simulation no longer applies |
-| Manufacturing ([OSIS-0902](OSIS-0902.md)) | Add a high-speed robot mode | A state-machine counterexample to the gate interlock; the downstream station's arrival assumption contradicted; the line budget not established, with the cause named |
-| Cross-domain ([OSIS-0903](OSIS-0903.md)) | Move inspection to the cloud, then to the edge | Cloud: the OT security zone forbids it. Edge: secure and resourced, but even its fastest declared latency breaks the line budget. |
-| Payments, held out ([OSIS-0904](OSIS-0904.md)) | A retry path for resilience | A reachable double capture; ledger conservation UNRESOLVED because no evaluator for it exists, which is recorded as a gap rather than hidden |
+| Geospatial ([OSIS-0901](specification/OSIS-0901.md)) | Swap in a four-times-finer terrain model | Datum CONFLICT; coverage UNRESOLVED because the coordinate systems differ and nothing reprojects silently; "resolution" refused as accuracy; the validating simulation no longer applies |
+| Manufacturing ([OSIS-0902](specification/OSIS-0902.md)) | Add a high-speed robot mode | A state-machine counterexample to the gate interlock; the downstream station's arrival assumption contradicted; the line budget not established, with the cause named |
+| Cross-domain ([OSIS-0903](specification/OSIS-0903.md)) | Move inspection to the cloud, then to the edge | Cloud: the OT security zone forbids it. Edge: secure and resourced, but even its fastest declared latency breaks the line budget. |
+| Payments, held out ([OSIS-0904](specification/OSIS-0904.md)) | A retry path for resilience | A reachable double capture; ledger conservation UNRESOLVED because no evaluator for it exists, which is recorded as a gap rather than hidden |
 
 ## Start here
 
 | You are | Read | Time |
 | --- | --- | --- |
-| An engineering leader | [OVERVIEW](OVERVIEW.md); executive summary of [OSIS-0900](OSIS-0900.md) | 25 minutes |
-| A reviewer | [REVIEW-GUIDE](REVIEW-GUIDE.md), then the path for your row | 30 minutes |
-| A sceptic | [FAQ](FAQ.md) questions 1, 7, 17, 19, 23 and 24; [EVALUATION-PROTOCOL](EVALUATION-PROTOCOL.md); [OSIS-0904](OSIS-0904.md) §1 | 25 minutes |
-| A domain engineer outside software | [ONBOARDING](ONBOARDING.md); the case study nearest your field; [OSIS-0006](OSIS-0006.md) | 1 hour |
-| An architect or senior engineer | OVERVIEW; the demos; [OSIS-0001](OSIS-0001.md) §§1–6; [OSIS-0002](OSIS-0002.md) §§2–8, 11, 17; [OSIS-0003](OSIS-0003.md) | 2–3 hours |
-| An implementer | [OSIS-0200](OSIS-0200.md) and the schema; [OSIS-0006](OSIS-0006.md) and `extensions/`; [conformance/](conformance/README.md); OSIS-0001–0003 | |
+| An engineering leader | [OVERVIEW](guides/OVERVIEW.md); executive summary of [OSIS-0900](specification/OSIS-0900.md) | 25 minutes |
+| A reviewer | [REVIEW-GUIDE](review/REVIEW-GUIDE.md), then the path for your row | 30 minutes |
+| A sceptic | [FAQ](guides/FAQ.md) questions 1, 7, 17, 19, 23 and 24; [EVALUATION-PROTOCOL](review/EVALUATION-PROTOCOL.md); [OSIS-0904](specification/OSIS-0904.md) §1 | 25 minutes |
+| A domain engineer outside software | [ONBOARDING](guides/ONBOARDING.md); the case study nearest your field; [OSIS-0006](specification/OSIS-0006.md) | 1 hour |
+| An architect or senior engineer | OVERVIEW; the demos; [OSIS-0001](specification/OSIS-0001.md) §§1–6; [OSIS-0002](specification/OSIS-0002.md) §§2–8, 11, 17; [OSIS-0003](specification/OSIS-0003.md) | 2–3 hours |
+| An implementer | [OSIS-0200](specification/OSIS-0200.md) and the schema; [OSIS-0006](specification/OSIS-0006.md) and `extensions/`; [conformance/](conformance/README.md); OSIS-0001–0003 | |
 
 ## What is in this release
 
 | Document | Question it answers | Status |
 | --- | --- | --- |
-| [REVIEW-GUIDE](REVIEW-GUIDE.md) | What should I, as a reviewer, read and try to break? | Informative |
-| [OVERVIEW](OVERVIEW.md) | Why should engineering understanding persist across agents, and what does that take? | Position paper |
-| [FAQ](FAQ.md) | The hard questions | Informative |
-| [OSIS-0001](OSIS-0001.md) | What is System Intent, and which invariants keep it trustworthy when agents read and write it? | Draft core |
-| [OSIS-0002](OSIS-0002.md) | How do independently owned components compose, and how are results reported? | Draft core; L3 Proposed; L4 Experimental |
-| [OSIS-0003](OSIS-0003.md) | What does an agent receive for a task, and how do we know nothing governing was left out? | Draft |
-| [OSIS-0004](OSIS-0004.md) | How does intent stay true as code, equipment, data and evidence change? | Draft subset; lifecycle proposed |
-| [OSIS-0005](OSIS-0005.md) | How do independently proposed changes become accepted revisions? | Proposed outline |
-| [OSIS-0006](OSIS-0006.md) | How do domain meaning and domain reasoning plug in without changing the core or gaining authority? | Draft; Experimental |
-| [OSIS-0010](OSIS-0010.md) | How does this run on Git, CODEOWNERS and CI? | Informative |
-| [OSIS-0200](OSIS-0200.md) | What exactly do tools exchange? | Draft; [schema](schema/osis-core-v0.schema.json) |
-| [OSIS-0900](OSIS-0900.md) | Does it hold up on a multi-plane, multi-team product? | Case study: cloud security |
-| [OSIS-0901](OSIS-0901.md), [0902](OSIS-0902.md), [0903](OSIS-0903.md) | Does it hold up outside software, and across disciplines? | Case studies, executable |
-| [OSIS-0904](OSIS-0904.md) | What did a held-out domain need? | Assessment |
-| [ONBOARDING](ONBOARDING.md) | How does a new discipline start? | Informative |
-| [Walkthrough](EXAMPLE-Support-Refunds.md) and [examples](example/) | One change end to end; four domains | Runnable |
-| [Evaluation protocol](EVALUATION-PROTOCOL.md) | How would we know if this is wrong? | For pre-registration |
-| [Implementations](IMPLEMENTATIONS.md) | What is implemented, and how to report another implementation | Informative |
-| [ARCHITECTURAL-POSITIONING](ARCHITECTURAL-POSITIONING.md) | Where OSIS sits among MCP, A2A, AGENTS.md, SysML v2, contract tools and agent-memory work | Informative |
-| [ADOPTION-GUIDE](ADOPTION-GUIDE.md), [FRAMEWORK-INTEGRATION](FRAMEWORK-INTEGRATION.md) | How a team or an agent framework would start | Informative |
+| [REVIEW-GUIDE](review/REVIEW-GUIDE.md) | What should I, as a reviewer, read and try to break? | Informative |
+| [OVERVIEW](guides/OVERVIEW.md) | Why should engineering understanding persist across agents, and what does that take? | Position paper |
+| [FAQ](guides/FAQ.md) | The hard questions | Informative |
+| [OSIS-0001](specification/OSIS-0001.md) | What is System Intent, and which invariants keep it trustworthy when agents read and write it? | Draft core |
+| [OSIS-0002](specification/OSIS-0002.md) | How do independently owned components compose, and how are results reported? | Draft core; L3 Proposed; L4 Experimental |
+| [OSIS-0003](specification/OSIS-0003.md) | What does an agent receive for a task, and how do we know nothing governing was left out? | Draft |
+| [OSIS-0004](specification/OSIS-0004.md) | How does intent stay true as code, equipment, data and evidence change? | Draft subset; lifecycle proposed |
+| [OSIS-0005](specification/OSIS-0005.md) | How do independently proposed changes become accepted revisions? | Proposed outline |
+| [OSIS-0006](specification/OSIS-0006.md) | How do domain meaning and domain reasoning plug in without changing the core or gaining authority? | Draft; Experimental |
+| [OSIS-0010](specification/OSIS-0010.md) | How does this run on Git, CODEOWNERS and CI? | Informative |
+| [OSIS-0200](specification/OSIS-0200.md) | What exactly do tools exchange? | Draft; [schema](schema/osis-core-v0.schema.json) |
+| [OSIS-0900](specification/OSIS-0900.md) | Does it hold up on a multi-plane, multi-team product? | Case study: cloud security |
+| [OSIS-0901](specification/OSIS-0901.md), [0902](specification/OSIS-0902.md), [0903](specification/OSIS-0903.md) | Does it hold up outside software, and across disciplines? | Case studies, executable |
+| [OSIS-0904](specification/OSIS-0904.md) | What did a held-out domain need? | Assessment |
+| [ONBOARDING](guides/ONBOARDING.md) | How does a new discipline start? | Informative |
+| [Walkthrough](guides/EXAMPLE-Support-Refunds.md) and [examples](example/) | One change end to end; four domains | Runnable |
+| [Evaluation protocol](review/EVALUATION-PROTOCOL.md) | How would we know if this is wrong? | For pre-registration |
+| [Implementations](review/IMPLEMENTATIONS.md) | What is implemented, and how to report another implementation | Informative |
+| [ARCHITECTURAL-POSITIONING](guides/ARCHITECTURAL-POSITIONING.md) | Where OSIS sits among MCP, A2A, AGENTS.md, SysML v2, contract tools and agent-memory work | Informative |
+| [ADOPTION-GUIDE](guides/ADOPTION-GUIDE.md), [FRAMEWORK-INTEGRATION](guides/FRAMEWORK-INTEGRATION.md) | How a team or an agent framework would start | Informative |
 | [conformance/](conformance/README.md), [extensions/](extensions/), [tools/](tools/osis.py) | 104 fixtures plus integrity regressions, the reference engine and evaluators, extension manifests and vocabularies, the CLI | Informative |
 | [Governance](GOVERNANCE.md), [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Changelog](CHANGELOG.md) | Licensing, lifecycle, how to contribute and report, release notes | |
 
