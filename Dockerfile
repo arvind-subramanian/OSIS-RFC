@@ -10,9 +10,11 @@ LABEL org.opencontainers.image.description="OSIS 1.0.0-draft.1 reference tools a
 
 COPY --from=nodebin /usr/local/bin/node /usr/local/bin/node
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends make libstdc++6 \
-    && rm -rf /var/lib/apt/lists/* \
+RUN apt-get clean \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* \
+    && apt-get update -o Acquire::Languages=none \
+    && apt-get install -y --no-install-recommends -o APT::Keep-Downloaded-Packages=false make \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* \
     && node --version
 
 WORKDIR /osis
