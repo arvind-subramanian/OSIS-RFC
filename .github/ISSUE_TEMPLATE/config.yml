@@ -1,0 +1,6 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Website
+    url: https://open-system-intent-specification.fragrant-night-b3e2.workers.dev/
+    about: Read the draft and try the browser examples
+  # TODO(editor): enable Discussions, then add a contact_links entry here

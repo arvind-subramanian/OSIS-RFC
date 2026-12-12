@@ -1,0 +1,36 @@
+name: Specification finding
+description: Report an ambiguity, wrong verdict, or gap in the draft
+title: "[finding] "
+labels: ["finding"]
+body:
+  - type: input
+    id: document
+    attributes:
+      label: Document and section
+      description: For example OSIS-0002 §10.2 or guides/FAQ.md
+      placeholder: OSIS-0001 §6.8
+    validations:
+      required: true
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement identifier (optional)
+      description: Stable id such as FND-18 or COMP-27
+      placeholder: FND-18
+  - type: textarea
+    id: says
+    attributes:
+      label: What the text says
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal snapshot or failing fixture (optional)
+      description: Paste YAML or attach a fixture that fails

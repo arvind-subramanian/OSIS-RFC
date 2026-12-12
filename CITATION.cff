@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using these metadata.
+type: software
+title: Open System Intent Specification (OSIS)
+version: 1.0.0-draft.1
+# TODO(editor): date-released
+authors:
+  - family-names: Subramanian
+    given-names: Arvind
+repository-code: https://github.com/arvind-subramanian/OSIS-RFC
+url: https://open-system-intent-specification.fragrant-night-b3e2.workers.dev/
+license:
+  - CC-BY-4.0
+  - Apache-2.0
+abstract: >-
+  Open draft specification for System Intent: owned, versioned engineering
+  commitments that people and AI agents can check changes against. Release
+  1.0.0-draft.1, Request for Comments.

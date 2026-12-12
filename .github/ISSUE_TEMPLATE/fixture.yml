@@ -1,0 +1,32 @@
+name: Propose a fixture
+description: Pin expected engine behaviour with a new conformance fixture
+title: "[fixture] "
+labels: ["fixture"]
+body:
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement it pins
+      description: Identifier such as COMP-30, or the section if none fits yet
+      placeholder: COMP-30
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      description: Snapshot YAML (and task or base/candidate if needed)
+    validations:
+      required: true
+  - type: textarea
+    id: expect
+    attributes:
+      label: Expected result
+      description: The expect block keys the runner should check
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Why this matters
+      description: One or two sentences
