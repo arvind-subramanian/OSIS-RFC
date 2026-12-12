@@ -1,0 +1,54 @@
+id: S24
+title: A mapping between properties applies only when the relying consumer's authority accepted it
+covers:
+- COMP-06
+- COMP-53
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:dataset:
+      - own-dataset
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: acc
+      type: requirement
+      scope: module
+      predicate:
+      - property: geo.accuracy
+        op: lte
+        value: 1
+        unit: m
+  - id: urn:ex:dataset
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: r
+        predicate:
+        - property: geo.resolution
+          op: lte
+          value: 0.5
+          unit: m
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:dataset@1.0.0
+    by: own-dataset
+  bindings:
+  - consumer: urn:ex:app@1.0.0#acc
+    provider: urn:ex:dataset@1.0.0#api/r
+    mode: must_entail
+  mappings:
+  - from: geo.resolution
+    to: geo.accuracy
+    accepted_by: own-dataset
+expect:
+  findings:
+    urn:ex:app@1.0.0#acc:
+      status: UNRESOLVED
+      reason: semantic_mapping

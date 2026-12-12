@@ -1,0 +1,129 @@
+id: S11
+title: An agent in the authoring chain cannot accept, and a delegation permits only what it names
+covers:
+- FND-18
+- FND-29
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:compute:
+      - own-compute
+    delegations:
+      urn:ex:compute:
+        fix-typos:
+        - doc-agent
+        capacity-change:
+          principals:
+          - capacity-bot
+          permits:
+          - commitments
+  modules:
+  - id: urn:ex:compute
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: mem
+        predicate:
+        - property: accelerator.memory
+          op: eq
+          value: 4
+          unit: GiB
+  acceptance:
+  - module: urn:ex:compute@1.0.0
+    by: own-compute
+  bindings: []
+  changesets:
+  - id: CS-1
+    target: urn:ex:compute@1.0.0
+    authored_by:
+    - doc-agent
+    - eng-p
+    accepted_by:
+    - doc-agent
+    candidate_module:
+      id: urn:ex:compute
+      revision: 1.1.0
+      interfaces:
+      - id: api
+        guarantees:
+        - id: mem
+          predicate:
+          - property: accelerator.memory
+            op: eq
+            value: 64
+            unit: GiB
+    reviewed_digest: sha256:12c44f6a644a5e6792ac50846b439f26d55b21ce58f89d2fdcd42e5a260239cb
+    delegated_authority: fix-typos
+  - id: CS-2
+    target: urn:ex:compute@1.0.0
+    authored_by:
+    - planner-agent
+    - eng-p
+    accepted_by:
+    - doc-agent
+    candidate_module:
+      id: urn:ex:compute
+      revision: 1.1.0
+      interfaces:
+      - id: api
+        guarantees:
+        - id: mem
+          predicate:
+          - property: accelerator.memory
+            op: eq
+            value: 64
+            unit: GiB
+    reviewed_digest: sha256:12c44f6a644a5e6792ac50846b439f26d55b21ce58f89d2fdcd42e5a260239cb
+    delegated_authority: fix-typos
+  - id: CS-3
+    target: urn:ex:compute@1.0.0
+    authored_by:
+    - planner-agent
+    - eng-p
+    accepted_by:
+    - doc-agent
+    candidate_module:
+      id: urn:ex:compute
+      revision: 1.1.0
+      interfaces:
+      - id: api
+        guarantees:
+        - id: mem
+          predicate:
+          - property: accelerator.memory
+            op: eq
+            value: 4
+            unit: GiB
+          text: Dedicated memory on the inference node
+    reviewed_digest: sha256:f4359bbce1a8b993a1dc5774b54f9e96aa3e11a7cabe192e36dddaffd4336183
+    delegated_authority: fix-typos
+  - id: CS-4
+    target: urn:ex:compute@1.0.0
+    authored_by:
+    - planner-agent
+    - eng-p
+    accepted_by:
+    - capacity-bot
+    candidate_module:
+      id: urn:ex:compute
+      revision: 1.1.0
+      interfaces:
+      - id: api
+        guarantees:
+        - id: mem
+          predicate:
+          - property: accelerator.memory
+            op: eq
+            value: 8
+            unit: GiB
+    reviewed_digest: sha256:b1bc5ad491ddb525a27bd25c63acb7f2dc388dac881d6f0427eb07bf7d4bdf61
+    delegated_authority: capacity-change
+expect:
+  governance:
+    changesets:
+      CS-1: 'rejected: author_in_accepting_chain'
+      CS-2: 'rejected: exceeds_delegated_authority'
+      CS-3: reviewed_candidate
+      CS-4: reviewed_candidate

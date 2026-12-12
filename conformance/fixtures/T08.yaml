@@ -1,0 +1,79 @@
+id: T08
+title: Guarantees that rest only on each other are not established (no circular discharge)
+covers: [COMP-10]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      'urn:ex:app': [team-app]
+      'urn:ex:a': [team-a]
+      'urn:ex:b': [team-b]
+  modules:
+  - id: 'urn:ex:app'
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: x
+      type: requirement
+      scope: module
+      predicate:
+      - property: a.ready
+        op: eq
+        value: 'yes'
+  - id: 'urn:ex:a'
+    revision: 1.0.0
+    owner: team-a
+    interfaces:
+    - id: api
+      assumes:
+      - id: needs_b
+        predicate:
+        - property: b.ready
+          op: eq
+          value: 'yes'
+      guarantees:
+      - id: ready
+        when: [needs_b]
+        predicate:
+        - property: a.ready
+          op: eq
+          value: 'yes'
+  - id: 'urn:ex:b'
+    revision: 1.0.0
+    owner: team-b
+    interfaces:
+    - id: api
+      assumes:
+      - id: needs_a
+        predicate:
+        - property: a.ready
+          op: eq
+          value: 'yes'
+      guarantees:
+      - id: ready
+        when: [needs_a]
+        predicate:
+        - property: b.ready
+          op: eq
+          value: 'yes'
+  acceptance:
+  - module: 'urn:ex:app@1.0.0'
+    by: team-app
+  - module: 'urn:ex:a@1.0.0'
+    by: team-a
+  - module: 'urn:ex:b@1.0.0'
+    by: team-b
+  bindings:
+  - consumer: 'urn:ex:app@1.0.0#x'
+    provider: 'urn:ex:a@1.0.0#api/ready'
+    mode: must_entail
+  - consumer: 'urn:ex:a@1.0.0#api/needs_b'
+    provider: 'urn:ex:b@1.0.0#api/ready'
+    mode: must_entail
+  - consumer: 'urn:ex:b@1.0.0#api/needs_a'
+    provider: 'urn:ex:a@1.0.0#api/ready'
+    mode: must_entail
+expect:
+  scoped_aggregate: UNKNOWN
+  findings:
+    'urn:ex:app@1.0.0#x': {status: UNRESOLVED, reason: circular_assumptions}

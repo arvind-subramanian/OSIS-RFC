@@ -1,0 +1,59 @@
+# Step 4. Agent A's quota request (CS-17), and two other attempts to accept it. Who may accept a change to the gateway?
+evaluation_time: '2026-11-08T09:00:00Z'
+mode: baseline
+context: {model: Y}
+evaluation_scope: ['urn:ex:support-agent@2.0.0#response-time', 'urn:ex:support-agent@2.0.0#autonomous-refunds', 'urn:ex:model-y-runtime@1.0.0#reasoning/token-quota']
+acceptance:
+- module: urn:ex:support-agent@2.0.0
+  by: support-product
+  statements: ['*']
+- {module: 'urn:ex:model-y-runtime@1.0.0', by: ai-platform}
+- {module: 'urn:ex:llm-gateway@3.0.0', by: platform}
+- {module: 'urn:ex:payments-refunds@4.0.0', by: finance-controls}
+bindings:
+- {consumer: 'urn:ex:support-agent@2.0.0#response-time', provider: 'urn:ex:model-y-runtime@1.0.0#reasoning/latency', mode: must_entail}
+- {consumer: 'urn:ex:model-y-runtime@1.0.0#reasoning/token-quota', provider: 'urn:ex:llm-gateway@3.0.0#support-tenant/token-quota', mode: must_entail}
+- {consumer: 'urn:ex:support-agent@2.0.0#autonomous-refunds', provider: 'urn:ex:payments-refunds@4.0.0#refund-api/autonomous-limit', mode: must_entail}
+evidence:
+- claim: urn:ex:support-agent@2.0.0#refund-accuracy
+  method: refund-eval-v2
+  estimate: 0.986
+  lower: 0.981
+  upper: 0.990
+  scope: {model: X}
+trust_registry: {file: ../trust.yaml}
+modules:
+- {file: ../intent/support-agent-2.0.0.yaml}
+- {file: ../intent/model-y-runtime.yaml}
+- {file: ../intent/llm-gateway-3.0.0.yaml}
+- {file: ../intent/payments-refunds.yaml}
+changesets:
+- id: CS-17
+  target: urn:ex:llm-gateway@3.0.0
+  summary: Raise the support tenant's quota to 120,000 tokens per minute
+  authored_by: [dev-agent-3, eng-s]
+  accepted_by: [eng-s]
+- id: CS-18
+  target: urn:ex:llm-gateway@3.0.0
+  summary: Raise the support tenant's quota to 120,000 tokens per minute
+  authored_by: [dev-agent-3, eng-s]
+  accepted_by: [support-product]
+- id: CS-19
+  target: urn:ex:llm-gateway@3.0.0
+  summary: Raise the support tenant's quota to 120,000 tokens per minute
+  authored_by: [dev-agent-3, eng-s]
+  accepted_by: [platform-lead]
+  reviewed_digest: sha256:3b5b96fcacfa06c6a4d7a6c828dcb9c0806a5cee30001949e3fbf19d7f012620
+  candidate_module:
+    id: urn:ex:llm-gateway
+    revision: 3.1.0
+    owner: platform
+    kind: software
+    interfaces:
+    - id: support-tenant
+      guarantees:
+      - id: token-quota
+        predicate:
+        - {property: gateway.tokens_per_minute, op: eq, value: 120000}
+findings_log:
+- {file: ../findings/F-001.yaml}

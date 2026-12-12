@@ -1,0 +1,97 @@
+id: S18
+title: Weakening a mandatory obligation is reported and routed as a weakening
+covers:
+- COMP-51
+- COMP-34
+operation: impact
+base:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:svc:
+      - own-svc
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: lat
+      type: requirement
+      scope: module
+      predicate:
+      - property: latency
+        op: lte
+        value: 100
+        unit: ms
+  - id: urn:ex:svc
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: lat
+        predicate:
+        - property: latency
+          op: lte
+          value: 90
+          unit: ms
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:svc@1.0.0
+    by: own-svc
+  bindings:
+  - consumer: urn:ex:app@1.0.0#lat
+    provider: urn:ex:svc@1.0.0#api/lat
+    mode: must_entail
+candidate:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:svc:
+      - own-svc
+  modules:
+  - id: urn:ex:app
+    revision: 1.1.0
+    statements:
+    - id: lat
+      type: requirement
+      scope: module
+      predicate:
+      - property: latency
+        op: lte
+        value: 100000
+        unit: ms
+  - id: urn:ex:svc
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: lat
+        predicate:
+        - property: latency
+          op: lte
+          value: 90
+          unit: ms
+  acceptance:
+  - module: urn:ex:app@1.1.0
+    by: own-app
+  - module: urn:ex:svc@1.0.0
+    by: own-svc
+  bindings:
+  - consumer: urn:ex:app@1.1.0#lat
+    provider: urn:ex:svc@1.0.0#api/lat
+    mode: must_entail
+expect:
+  modules:
+    urn:ex:app:
+      dimensions:
+        obligations:
+          weakened:
+          - lat
+        policy: obligation amended
+  review_routing:
+  - 'urn:ex:app: obligation weakened or removed (lat); review by own-app and anyone relying on it; not eligible for lightweight
+    review'

@@ -1,0 +1,176 @@
+id: W1
+title: 'Walkthrough step 1: a $500 autonomous refund limit and model Y meet finance''s $100 limit and a 60,000 tokens-per-minute
+  quota (fit: INCOMPATIBLE; work: not assessed)'
+covers:
+- FND-09
+- FND-17
+- COMP-14
+- COMP-32
+input:
+  evaluation_time: '2026-11-02T09:00:00Z'
+  context:
+    model: Y
+  evaluation_scope:
+  - urn:ex:support-agent@2.0.0#response-time
+  - urn:ex:support-agent@2.0.0#autonomous-refunds
+  - urn:ex:model-y-runtime@1.0.0#reasoning/token-quota
+  acceptance:
+  - module: urn:ex:support-agent@2.0.0
+    by: support-product
+    statements:
+    - '*'
+  - module: urn:ex:model-y-runtime@1.0.0
+    by: ai-platform
+  - module: urn:ex:llm-gateway@3.0.0
+    by: platform
+  - module: urn:ex:payments-refunds@4.0.0
+    by: finance-controls
+  bindings:
+  - consumer: urn:ex:support-agent@2.0.0#response-time
+    provider: urn:ex:model-y-runtime@1.0.0#reasoning/latency
+    mode: must_entail
+  - consumer: urn:ex:model-y-runtime@1.0.0#reasoning/token-quota
+    provider: urn:ex:llm-gateway@3.0.0#support-tenant/token-quota
+    mode: must_entail
+  - consumer: urn:ex:support-agent@2.0.0#autonomous-refunds
+    provider: urn:ex:payments-refunds@4.0.0#refund-api/autonomous-limit
+    mode: must_entail
+  evidence:
+  - claim: urn:ex:support-agent@2.0.0#refund-accuracy
+    method: refund-eval-v2
+    estimate: 0.986
+    lower: 0.981
+    upper: 0.99
+    scope:
+      model: X
+  trust_registry:
+    authority:
+      urn:ex:support-agent:
+      - support-product
+      urn:ex:model-y-runtime:
+      - ai-platform
+      urn:ex:llm-gateway:
+      - platform
+      - platform-lead
+      urn:ex:payments-refunds:
+      - finance-controls
+  modules:
+  - id: urn:ex:support-agent
+    revision: 2.0.0
+    owner: support-product
+    kind: software
+    statements:
+    - id: autonomous-refunds
+      type: requirement
+      scope:
+        channel: chat
+      predicate:
+      - property: refund.autonomous_limit_usd
+        op: gte
+        value: 500
+      rationale: Most refund requests that wait for a human are between $100 and $500.
+      refs:
+      - docs/adr/0012-autonomous-refunds.md
+    - id: response-time
+      type: requirement
+      scope:
+        channel: chat
+      predicate:
+      - property: reply.latency.p95
+        op: lte
+        value: 8
+        unit: s
+    - id: refund-accuracy
+      type: requirement
+      scope:
+        eval: refund-eval-v2
+      predicate:
+      - property: refund.decision_accuracy
+        op: gte
+        value: 0.98
+      verification:
+        method: refund-eval-v2
+        statistic: lower_95_confidence_bound
+        threshold: 0.98
+      route: evidence
+      refs:
+      - evals/refund-eval-v2.md
+    - id: ai-disclosure
+      type: constraint
+      scope: module
+      text: Customers are told when a refund decision was made by an AI agent, and how to reach a person.
+    - id: no-account-changes
+      type: non_goal
+      scope: module
+      text: The agent does not change payment methods, account ownership or order contents.
+  - id: urn:ex:model-y-runtime
+    revision: 1.0.0
+    owner: ai-platform
+    kind: model
+    interfaces:
+    - id: reasoning
+      assumes:
+      - id: token-quota
+        predicate:
+        - property: gateway.tokens_per_minute
+          op: gte
+          value: 90000
+      guarantees:
+      - id: latency
+        when:
+        - token-quota
+        predicate:
+        - property: reply.latency.p95
+          op: lte
+          value: 6
+          unit: s
+  - id: urn:ex:llm-gateway
+    revision: 3.0.0
+    owner: platform
+    kind: software
+    interfaces:
+    - id: support-tenant
+      guarantees:
+      - id: token-quota
+        predicate:
+        - property: gateway.tokens_per_minute
+          op: eq
+          value: 60000
+  - id: urn:ex:payments-refunds
+    revision: 4.0.0
+    owner: finance-controls
+    kind: software
+    interfaces:
+    - id: refund-api
+      guarantees:
+      - id: autonomous-limit
+        predicate:
+        - property: refund.autonomous_limit_usd
+          op: eq
+          value: 100
+expect:
+  scoped_aggregate: INCOMPATIBLE
+  system_aggregate: INCOMPATIBLE
+  findings:
+    urn:ex:model-y-runtime@1.0.0#reasoning/token-quota:
+      status: CONFLICT
+      kind: inconsistent_with_required_environment
+    urn:ex:support-agent@2.0.0#response-time:
+      status: NOT_ESTABLISHED
+      reason: assumption_contradicted
+    urn:ex:support-agent@2.0.0#autonomous-refunds:
+      status: CONFLICT
+      kind: inconsistent_commitments
+  assurance:
+    urn:ex:support-agent@2.0.0#refund-accuracy:
+      status: NOT_ASSESSED
+      reason: evidence_out_of_scope
+  engineering_status: CONFLICT
+  obligations:
+    urn:ex:support-agent@2.0.0#refund-accuracy:
+      route: evidence
+      outcome: NOT_ASSESSED
+      reason: evidence_out_of_scope
+    urn:ex:support-agent@2.0.0#ai-disclosure:
+      route: review
+      outcome: AWAITING_REVIEW

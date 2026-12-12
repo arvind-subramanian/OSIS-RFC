@@ -1,0 +1,50 @@
+id: T39
+title: A waiver in scope and before expiry removes the obligation from the mandatory set and is reported
+covers: [FND-22]
+input:
+  context: {environment: production}
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app: [team-app]
+      urn:ex:svc: [team-svc]
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      scope: module
+      predicate:
+      - {property: svc.latency.max, op: lte, value: 50, unit: ms}
+    - id: errors
+      type: requirement
+      scope: module
+      predicate:
+      - {property: svc.error_rate, op: lte, value: 0.01}
+  - id: urn:ex:svc
+    revision: 2.0.0
+    owner: team-svc
+    interfaces:
+    - id: api
+      guarantees:
+      - id: latency
+        predicate:
+        - {property: svc.latency.max, op: lte, value: 100, unit: ms}
+      - id: errors
+        predicate:
+        - {property: svc.error_rate, op: lte, value: 0.001}
+  acceptance:
+  - {module: 'urn:ex:app@1.0.0', by: team-app}
+  - {module: 'urn:ex:svc@2.0.0', by: team-svc}
+  bindings:
+  - {consumer: 'urn:ex:app@1.0.0#latency', provider: 'urn:ex:svc@2.0.0#api/latency', mode: must_entail}
+  - {consumer: 'urn:ex:app@1.0.0#errors', provider: 'urn:ex:svc@2.0.0#api/errors', mode: must_entail}
+  waivers:
+  - {obligation: 'urn:ex:app@1.0.0#latency', approved_by: team-app, scope: {environment: production}, expires: '2026-12-01T00:00:00Z', rationale: Migration
+      window for provider 2.1, compensating_controls: p99 alerting at 60 ms}
+expect:
+  scoped_aggregate: COMPATIBLE
+  waivers_applied: ['urn:ex:app@1.0.0#latency']
+  excluded: {'urn:ex:app@1.0.0#latency': WAIVED}

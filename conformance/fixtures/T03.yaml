@@ -1,0 +1,41 @@
+id: T03
+title: A must_entail binding to a weaker guarantee is a failed entailment, not an observed violation
+covers: [COMP-31, COMP-32]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      'urn:ex:app': [team-app]
+      'urn:ex:svc': [team-svc]
+  modules:
+  - id: 'urn:ex:app'
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      scope: module
+      predicate:
+      - {property: svc.latency.max, op: lte, value: 50, unit: ms}
+  - id: 'urn:ex:svc'
+    revision: 2.0.0
+    owner: team-svc
+    interfaces:
+    - id: api
+      guarantees:
+      - id: latency
+        predicate:
+        - {property: svc.latency.max, op: lte, value: 100, unit: ms}
+  acceptance:
+  - module: 'urn:ex:app@1.0.0'
+    by: team-app
+  - module: 'urn:ex:svc@2.0.0'
+    by: team-svc
+  bindings:
+  - consumer: 'urn:ex:app@1.0.0#latency'
+    provider: 'urn:ex:svc@2.0.0#api/latency'
+    mode: must_entail
+expect:
+  scoped_aggregate: INCOMPATIBLE
+  findings:
+    'urn:ex:app@1.0.0#latency': {status: CONFLICT, kind: failed_entailment}

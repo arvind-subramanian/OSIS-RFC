@@ -1,0 +1,55 @@
+# The smallest useful OSIS snapshot: three teams, three commitments, two dependencies.
+# Run it:  python tools/osis.py compose example/first-steps/snapshot.yaml
+# A snapshot says which modules are in play, which revisions are accepted, and who relies on whom.
+evaluation_time: '2026-11-02T09:00:00Z'
+mode: baseline                       # baseline: every module below is accepted by its owner
+trust_registry:                      # who may accept each module; supplied by the organisation, not by the modules
+  authority:
+    urn:ex:support-agent: [support-product]
+    urn:ex:model-y-runtime: [ai-platform]
+    urn:ex:llm-gateway: [platform]
+modules:
+# 1. What the product needs. A requirement is an obligation someone must satisfy.
+- id: urn:ex:support-agent
+  revision: 2.0.0
+  owner: support-product
+  statements:
+  - id: response-time
+    type: requirement
+    scope: {channel: chat}
+    predicate:
+    - {property: reply.latency.p95, op: lte, value: 8, unit: s}
+# 2. What the model team offers, and on what condition. A guarantee holds only while its assumptions hold.
+- id: urn:ex:model-y-runtime
+  revision: 1.0.0
+  owner: ai-platform
+  interfaces:
+  - id: reasoning
+    assumes:
+    - id: token-quota
+      predicate:
+      - {property: gateway.tokens_per_minute, op: gte, value: 90000}
+    guarantees:
+    - id: latency
+      when: [token-quota]
+      predicate:
+      - {property: reply.latency.p95, op: lte, value: 6, unit: s}
+# 3. What the platform team commits to.
+- id: urn:ex:llm-gateway
+  revision: 3.0.0
+  owner: platform
+  interfaces:
+  - id: support-tenant
+    guarantees:
+    - id: token-quota
+      predicate:
+      - {property: gateway.tokens_per_minute, op: eq, value: 60000}
+# Who relies on whom. must_entail: the provider's guarantee must imply what the consumer needs.
+bindings:
+- {consumer: 'urn:ex:support-agent@2.0.0#response-time', provider: 'urn:ex:model-y-runtime@1.0.0#reasoning/latency', mode: must_entail}
+- {consumer: 'urn:ex:model-y-runtime@1.0.0#reasoning/token-quota', provider: 'urn:ex:llm-gateway@3.0.0#support-tenant/token-quota', mode: must_entail}
+# Each owner accepts its own module. Only accepted commitments can be relied on in a baseline.
+acceptance:
+- {module: 'urn:ex:support-agent@2.0.0', by: support-product}
+- {module: 'urn:ex:model-y-runtime@1.0.0', by: ai-platform}
+- {module: 'urn:ex:llm-gateway@3.0.0', by: platform}

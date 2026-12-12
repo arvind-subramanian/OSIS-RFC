@@ -1,0 +1,26 @@
+id: T06
+title: A mandatory statement in an unsupported profile is UNRESOLVED, never assumed satisfied
+covers: [FND-11, COMP-12]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      'urn:ex:app': [team-app]
+  modules:
+  - id: 'urn:ex:app'
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: convergence
+      type: requirement
+      scope: module
+      profile: osis.ext.temporal.v0
+      predicate:
+      - {property: policy.activation.s, op: lte, value: 30, unit: s}
+  acceptance:
+  - module: 'urn:ex:app@1.0.0'
+    by: team-app
+expect:
+  scoped_aggregate: UNKNOWN
+  findings:
+    'urn:ex:app@1.0.0#convergence': {status: UNRESOLVED, reason: unsupported_profile}

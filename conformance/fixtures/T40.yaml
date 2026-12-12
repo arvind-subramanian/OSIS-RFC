@@ -1,0 +1,26 @@
+id: T40
+title: A semantic attestation by an authority the evaluation policy admits can establish a natural-language obligation
+covers: [FND-17]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  evaluation_policy:
+    attesting_authorities: [pac-assurance-board]
+  trust_registry:
+    authority:
+      urn:ex:app: [team-app]
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - {id: data-residency, type: constraint, scope: module, text: Customer content is processed only in the approved region.}
+  acceptance:
+  - {module: 'urn:ex:app@1.0.0', by: team-app}
+  attestations:
+  - {claim: 'urn:ex:app@1.0.0#data-residency', claim_type: semantic, verdict: accepts, by: pac-assurance-board, basis: human_attested, grounds: Architecture
+      review AR-31 of declared data flows}
+expect:
+  engineering_status: SATISFIED
+  obligations:
+    urn:ex:app@1.0.0#data-residency: {route: review, outcome: ESTABLISHED, basis: human_attested, attested_by: pac-assurance-board,
+      policy_admitted: true}

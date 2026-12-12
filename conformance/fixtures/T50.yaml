@@ -1,0 +1,43 @@
+id: T50
+title: A provider guarantee in an unsupported profile is UNRESOLVED, never evaluated as scalar
+covers: [FND-11, COMP-38]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app: [team-app]
+      urn:ex:svc: [team-svc]
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      force: mandatory
+      scope: module
+      predicate:
+      - {property: svc.latency.max, op: lte, value: 50, unit: ms}
+  - id: urn:ex:svc
+    revision: 2.0.0
+    owner: team-svc
+    interfaces:
+    - id: api
+      guarantees:
+      - id: latency
+        predicate:
+        - {property: svc.latency.max, op: lte, value: 20, unit: ms}
+        profile: osis.ext.vendor-latency.v2
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    statements: ['*']
+    by: team-app
+  - module: urn:ex:svc@2.0.0
+    statements: ['*']
+    by: team-svc
+  bindings:
+  - {consumer: 'urn:ex:app@1.0.0#latency', provider: 'urn:ex:svc@2.0.0#api/latency', mode: must_entail}
+expect:
+  scoped_aggregate: UNKNOWN
+  findings:
+    urn:ex:app@1.0.0#latency: {status: UNRESOLVED, reason: unsupported_profile}

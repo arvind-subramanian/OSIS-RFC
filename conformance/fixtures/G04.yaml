@@ -1,0 +1,121 @@
+id: G04
+title: An installed but unadmitted evaluator leaves its obligation unresolved and does not invalidate the others
+covers: [EXT-06, FND-11]
+domain: geospatial
+input:
+  evaluation_time: '2026-11-20T09:00:00Z'
+  evaluation_policy:
+    admitted_evaluators: [osis.ext.statemachine.v1, osis.ext.linear.v1]
+  context: {terrain_dataset: dtm-2019-2m, scenario: R100, model: hydro-sim 4.2}
+  vocabularies:
+  - id: geo
+    version: 0.1.0
+    description: Illustrative geospatial engineering vocabulary
+    standard_refs: [OGC, EPSG registry, STAC]
+    properties:
+    - {id: terrain.coverage, meaning: Spatial extent of valid elevation cells, profile: osis.ext.spatial.v0}
+    - {id: terrain.vertical_datum, meaning: Vertical reference surface of elevation values, value_domain: EPSG vertical datum
+        name}
+    - {id: terrain.resolution, meaning: Ground sample distance of the grid, unit: m, statistic: nominal}
+    - {id: terrain.vertical_accuracy, meaning: Vertical error of elevation values, unit: m, statistic: RMSE, measurement_boundary: against
+        surveyed check points}
+    - {id: flood.depth_error, meaning: Error of simulated maximum flood depth against observed event, unit: m}
+  trust_registry:
+    authority:
+      urn:ex:flood-platform: [flood-lead]
+      urn:ex:terrain-dtm-2019: [geodata-team]
+      urn:ex:terrain-lidar-2026: [survey-vendor]
+  modules:
+  - id: urn:ex:flood-platform
+    revision: 1.0.0
+    kind: system
+    vocabulary: geo
+    owner: flood-lead
+    statements:
+    - id: coverage
+      type: requirement
+      scope: module
+      profile: osis.ext.spatial.v0
+      predicate:
+      - property: terrain.coverage
+        op: covers
+        value:
+          bbox: [530000, 180000, 540000, 190000]
+          crs: EPSG:27700
+    - id: datum
+      type: requirement
+      scope: module
+      predicate:
+      - property: terrain.vertical_datum
+        op: in
+        value: [ODN]
+    - id: vertical-accuracy
+      type: requirement
+      scope: module
+      predicate:
+      - {property: terrain.vertical_accuracy, op: lte, value: 0.15, unit: m}
+    - id: depth-skill
+      type: requirement
+      scope: {scenario: R100}
+      route: evidence
+      predicate:
+      - {property: flood.depth_error, op: lte, value: 0.3, unit: m}
+      verification: {method: hindcast-event-2021}
+    - id: c-spatial-accuracy
+      type: concern
+      scope: module
+      viewpoint: data quality
+      elaboration: committed
+      text: Elevation semantics and accuracy are adequate for depth classification
+      addressed_by: [datum, vertical-accuracy]
+    - {id: c-climate-uplift, type: concern, scope: module, viewpoint: environmental assumptions, elaboration: unresolved,
+      text: Rainfall scenarios reflect the climate allowance required for the planning horizon}
+    - {id: q-uplift, type: question, scope: module, blocking: true, concern: c-climate-uplift, text: 'Which climate-uplift
+        allowance applies to the 1-in-100 rainfall scenario for 2050 planning?'}
+    - {id: k-best-practice, type: objective, force: informational, scope: module, origin: domain_knowledge, knowledge_source: agent
+        recommendation, text: Use a 0.5 m or finer terrain model in dense urban areas}
+  - id: urn:ex:terrain-dtm-2019
+    revision: 2.0.0
+    kind: data
+    vocabulary: geo
+    owner: geodata-team
+    interfaces:
+    - id: dataset
+      guarantees:
+      - id: coverage
+        profile: osis.ext.spatial.v0
+        predicate:
+        - property: terrain.coverage
+          op: eq
+          value:
+            bbox: [525000, 175000, 545000, 195000]
+            crs: EPSG:27700
+      - id: datum
+        predicate:
+        - {property: terrain.vertical_datum, op: eq, value: ODN}
+      - id: resolution
+        predicate:
+        - {property: terrain.resolution, op: eq, value: 2, unit: m}
+      - id: vertical-accuracy
+        predicate:
+        - {property: terrain.vertical_accuracy, op: lte, value: 0.1, unit: m}
+  acceptance:
+  - {module: 'urn:ex:flood-platform@1.0.0', by: flood-lead}
+  - {module: 'urn:ex:terrain-dtm-2019@2.0.0', by: geodata-team}
+  bindings:
+  - {consumer: 'urn:ex:flood-platform@1.0.0#coverage', provider: 'urn:ex:terrain-dtm-2019@2.0.0#dataset/coverage', mode: must_entail}
+  - {consumer: 'urn:ex:flood-platform@1.0.0#datum', provider: 'urn:ex:terrain-dtm-2019@2.0.0#dataset/datum', mode: must_entail}
+  - {consumer: 'urn:ex:flood-platform@1.0.0#vertical-accuracy', provider: 'urn:ex:terrain-dtm-2019@2.0.0#dataset/vertical-accuracy',
+    mode: must_entail}
+  evidence:
+  - claim: urn:ex:flood-platform@1.0.0#depth-skill
+    method: hindcast-event-2021
+    result: supports
+    provenance: simulation run SIM-0417 (illustrative)
+    scope: {terrain_dataset: dtm-2019-2m, scenario: R100, model: hydro-sim 4.2}
+expect:
+  scoped_aggregate: UNKNOWN
+  findings:
+    urn:ex:flood-platform@1.0.0#coverage: {status: UNRESOLVED, reason: evaluator_not_admitted}
+    urn:ex:flood-platform@1.0.0#datum: {status: ESTABLISHED}
+    urn:ex:flood-platform@1.0.0#vertical-accuracy: {status: ESTABLISHED}

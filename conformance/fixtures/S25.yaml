@@ -1,0 +1,63 @@
+id: S25
+title: A context fact that contradicts a provider's assumption withdraws the guarantee
+covers:
+- COMP-49
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:svc:
+      - own-svc
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: lat
+      type: requirement
+      scope: module
+      predicate:
+      - property: latency
+        op: lte
+        value: 50
+        unit: ms
+  - id: urn:ex:svc
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: lat
+        predicate:
+        - property: latency
+          op: lte
+          value: 20
+          unit: ms
+        when:
+        - load
+      assumes:
+      - id: load
+        external: true
+        predicate:
+        - property: requests_per_second
+          op: lte
+          value: 1000
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:svc@1.0.0
+    by: own-svc
+  bindings:
+  - consumer: urn:ex:app@1.0.0#lat
+    provider: urn:ex:svc@1.0.0#api/lat
+    mode: must_entail
+  context:
+    requests_per_second: 50000
+expect:
+  engineering_status: OPEN
+  findings:
+    urn:ex:app@1.0.0#lat:
+      status: NOT_ESTABLISHED
+      reason: assumption_contradicted
+      contradicted_by_context:
+      - urn:ex:svc@1.0.0#api/load

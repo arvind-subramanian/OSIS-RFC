@@ -1,0 +1,25 @@
+id: T07
+title: A required dependency with no binding is UNRESOLVED
+covers: [FND-06]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      'urn:ex:app': [team-app]
+  modules:
+  - id: 'urn:ex:app'
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      scope: module
+      predicate:
+      - {property: svc.latency.max, op: lte, value: 50, unit: ms}
+  acceptance:
+  - module: 'urn:ex:app@1.0.0'
+    by: team-app
+expect:
+  scoped_aggregate: UNKNOWN
+  findings:
+    'urn:ex:app@1.0.0#latency': {status: UNRESOLVED, reason: missing_binding}

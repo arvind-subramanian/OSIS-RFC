@@ -1,0 +1,16 @@
+Open System Intent Specification (OSIS), release 1.0.0-draft.1
+Copyright 2026 the OSIS editor and contributors.
+
+Two licences apply, by kind of material.
+
+Specification text and documentation: Creative Commons Attribution 4.0
+International (CC BY 4.0). See LICENSE-SPEC.txt. This covers the Markdown
+documents in the repository root (OSIS-*.md, README.md, OVERVIEW.md, FAQ.md,
+REVIEW-GUIDE.md and the other guides), and README files elsewhere.
+
+Code, schemas, fixtures, vocabularies, extension manifests and examples:
+Apache License, Version 2.0. See LICENSE. This covers conformance/, schema/,
+extensions/, tools/, example/ (except README files) and .github/.
+
+"OSIS" here means the Open System Intent Specification. It is unrelated to
+the Open Scripture Information Standard, which uses the same acronym.

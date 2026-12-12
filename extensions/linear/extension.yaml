@@ -1,0 +1,61 @@
+extension:
+  id: osis.ext.linear.v1
+  version: 1.0.0-draft.1
+  maturity: Experimental
+  kind: evaluator
+  summary: Series-sum aggregation of declared bounds against an upper bound.
+  publisher: OSIS editors (reference implementation)
+provides:
+  profile: osis.ext.linear.v1
+  evaluator_id: osis-ref-linear
+  operations:
+  - aggregate
+  provider_operators:
+  - eq
+  - lt
+  - lte
+  - gt
+  - gte
+  consumer_operators:
+  - lt
+  - lte
+  aggregation_rules:
+  - series_sum
+depends_on:
+- id: osis.core
+  version: '>=1.0.0-draft.1 <1.1'
+- id: osis.core.scalar.v0
+  for: units and quantities
+value_schema:
+  type: number
+evaluation_contract:
+  request: consumer atoms, provider atoms (or aggregate inputs), profile, evaluator version
+  response: '{result, reason, detail, counterexample?}'
+  results:
+    entailed: sum of upper bounds within the obligation
+    contradicts: 'budget_exceeded: sum of lower bounds already exceeds it'
+    not_entailed: declared bounds are insufficient; not a proof of violation
+    unknown: 'ambiguous_stage_property, statistic_not_summable, semantic_mapping (a stage declares no upper bound on the summed property)'
+  invalid_values: rejected before evaluation (INVALID_INPUT); never a verdict
+compatibility:
+  breaking_change_policy: a change that turns any prior entailed into contradicts or unknown is a new major profile
+    id
+trust:
+  execution_authority: none
+  installs_code: false
+  network_access: false
+  deterministic: true
+known_limits:
+- Additive quantities in series only
+- 'No statistics: bounds declared as percentiles or means are refused, never summed; undeclared statistics are summed as hard bounds and the result says so'
+- A guarantee that bounds several properties of the obligation's dimension must be disambiguated with aggregate.property
+- Dimensions must agree after unit conversion
+standard_refs: []
+conformance_fixtures:
+- M01
+- M02
+- X01
+- X02
+- F01
+- L01
+implementation: conformance/evaluators/linear.py

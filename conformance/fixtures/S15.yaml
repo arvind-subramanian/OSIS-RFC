@@ -1,0 +1,80 @@
+id: S15
+title: Two obligations on one subject that cannot both hold are in conflict, even if each binding fits
+covers:
+- COMP-46
+- COMP-40
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:fast:
+      - own-fast
+      urn:ex:slow:
+      - own-slow
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: fast
+      type: requirement
+      scope: module
+      predicate:
+      - property: latency
+        op: lte
+        value: 100
+        unit: ms
+    - id: slow
+      type: requirement
+      scope: module
+      predicate:
+      - property: latency
+        op: gte
+        value: 200
+        unit: ms
+  - id: urn:ex:fast
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: g
+        predicate:
+        - property: latency
+          op: lte
+          value: 50
+          unit: ms
+  - id: urn:ex:slow
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: g
+        predicate:
+        - property: latency
+          op: gte
+          value: 300
+          unit: ms
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:fast@1.0.0
+    by: own-fast
+  - module: urn:ex:slow@1.0.0
+    by: own-slow
+  bindings:
+  - consumer: urn:ex:app@1.0.0#fast
+    provider: urn:ex:fast@1.0.0#api/g
+    mode: must_entail
+  - consumer: urn:ex:app@1.0.0#slow
+    provider: urn:ex:slow@1.0.0#api/g
+    mode: must_entail
+expect:
+  system_aggregate: INCOMPATIBLE
+  findings:
+    urn:ex:app@1.0.0#fast:
+      status: CONFLICT
+      kind: inconsistent_commitments
+    urn:ex:app@1.0.0#slow:
+      status: CONFLICT
+      kind: inconsistent_commitments

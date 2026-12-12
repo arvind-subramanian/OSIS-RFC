@@ -1,0 +1,54 @@
+extension:
+  id: osis.ext.statemachine.v1
+  version: 1.0.0-draft.1
+  maturity: Experimental
+  kind: evaluator
+  summary: Reachability over a declared discrete state machine.
+  publisher: OSIS editors (reference implementation)
+provides:
+  profile: osis.ext.statemachine.v1
+  evaluator_id: osis-ref-statemachine
+  operations:
+  - entails
+  provider_operators:
+  - implements
+  consumer_operators:
+  - interlock
+  - never_reaches
+depends_on:
+- id: osis.core
+  version: '>=1.0.0-draft.1 <1.1'
+value_schema:
+  implements: '{states: [string], initial: string, transitions: [[from, event, to]]}'
+  interlock: '{on_event: string, allowed_targets: [string]}'
+  never_reaches: '{states: [string]}'
+evaluation_contract:
+  request: consumer atoms, provider atoms (or aggregate inputs), profile, evaluator version
+  response: '{result, reason, detail, counterexample?}'
+  results:
+    entailed: property holds in every reachable state of the declared model
+    contradicts: a reachable counterexample path is returned
+    unknown: unsupported_construct, undeclared_state (an obligation names a state the model does not declare), undeclared_event
+  invalid_values: rejected before evaluation (INVALID_INPUT); never a verdict
+compatibility:
+  breaking_change_policy: a change that turns any prior entailed into contradicts or unknown is a new major profile
+    id
+trust:
+  execution_authority: none
+  installs_code: false
+  network_access: false
+  deterministic: true
+known_limits:
+- Checks the declared model, not the implementation or the physical system
+- No timing, probabilities or concurrency semantics
+- Not a functional-safety assessment (IEC 61508 / ISO 13849 remain the governing processes)
+standard_refs:
+- IEC 61131-3 (sequential function charts, informative)
+conformance_fixtures:
+- M01
+- M02
+- M04
+- F01
+- F02
+- A30
+implementation: conformance/evaluators/statemachine.py

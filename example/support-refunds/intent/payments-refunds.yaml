@@ -1,0 +1,12 @@
+# Intent module: payments-refunds 4.0.0, owned by finance controls.
+# The refund API executes a refund without a human approval token only up to $100.
+id: urn:ex:payments-refunds
+revision: 4.0.0
+owner: finance-controls
+kind: software
+interfaces:
+- id: refund-api
+  guarantees:
+  - id: autonomous-limit
+    predicate:
+    - {property: refund.autonomous_limit_usd, op: eq, value: 100}

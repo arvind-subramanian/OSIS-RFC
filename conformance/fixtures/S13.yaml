@@ -1,0 +1,55 @@
+id: S13
+title: A waiver without a rationale is not applied
+covers:
+- FND-22
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:svc:
+      - own-svc
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: lat
+      type: requirement
+      scope: module
+      predicate:
+      - property: latency
+        op: lte
+        value: 10
+        unit: ms
+  - id: urn:ex:svc
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: lat
+        predicate:
+        - property: latency
+          op: eq
+          value: 500
+          unit: ms
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:svc@1.0.0
+    by: own-svc
+  bindings:
+  - consumer: urn:ex:app@1.0.0#lat
+    provider: urn:ex:svc@1.0.0#api/lat
+    mode: must_entail
+  context:
+    environment: production
+  waivers:
+  - obligation: urn:ex:app@1.0.0#lat
+    approved_by: own-app
+    expires: '2027-01-01T00:00:00Z'
+    scope:
+      environment: production
+expect:
+  engineering_status: CONFLICT
+  waivers_applied: []

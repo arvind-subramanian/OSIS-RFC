@@ -1,0 +1,12 @@
+# Finding recorded by agent A (dev-agent-3, acting for eng-s) at the end of its session.
+# In this example the agent's output is pre-written; in practice the agent writes this file.
+id: F-001
+status: open
+divergence: D6
+recorded_by: [dev-agent-3, eng-s]
+source_snapshot: snapshots/1-limit-500-model-y.yaml
+summary: Model Y needs at least 90,000 gateway tokens per minute; the support tenant's accepted quota is exactly 60,000
+related: ['urn:ex:model-y-runtime@1.0.0#reasoning/token-quota', 'urn:ex:support-agent@2.0.0#response-time']
+observation: {origin: provider-contract, trust: third-party, detail: 'model Y serving guide, section Capacity'}
+candidate_resolutions: [Stay on model X for this release, Reduce model Y context size and declare a revised contract,
+  Request a revised quota from platform (ChangeSet CS-17)]

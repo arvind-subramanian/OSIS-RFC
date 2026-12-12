@@ -1,0 +1,7 @@
+# Illustrative vocabulary. Not a standard; see standard_refs for the standards it would map to.
+id: infra
+version: 0.1.0
+description: Illustrative infrastructure vocabulary
+properties:
+- id: compute.edge_gpu_memory
+  unit: GiB

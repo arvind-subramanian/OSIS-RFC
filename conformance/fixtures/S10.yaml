@@ -1,0 +1,51 @@
+id: S10
+title: A median bound does not entail a 99th-percentile obligation
+covers:
+- COMP-47
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:svc:
+      - own-svc
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: lat
+      type: requirement
+      scope: module
+      predicate:
+      - property: latency
+        op: lte
+        value: 100
+        unit: ms
+        statistic: p99
+  - id: urn:ex:svc
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: lat
+        predicate:
+        - property: latency
+          op: lte
+          value: 20
+          unit: ms
+          statistic: p50
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:svc@1.0.0
+    by: own-svc
+  bindings:
+  - consumer: urn:ex:app@1.0.0#lat
+    provider: urn:ex:svc@1.0.0#api/lat
+    mode: must_entail
+expect:
+  findings:
+    urn:ex:app@1.0.0#lat:
+      status: UNRESOLVED
+      reason: statistic_mismatch

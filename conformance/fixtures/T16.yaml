@@ -1,0 +1,48 @@
+id: T16
+title: An obligation whose activation condition does not hold in the selected variant is NOT_APPLICABLE
+covers: [COMP-28]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  variant: {tier: core}
+  trust_registry:
+    authority:
+      'urn:ex:app': [team-app]
+      'urn:ex:svc': [team-svc]
+  modules:
+  - id: 'urn:ex:app'
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      scope: module
+      predicate:
+      - {property: svc.latency.max, op: lte, value: 50, unit: ms}
+    - id: tls-latency
+      type: requirement
+      scope: module
+      applies_when: {tier: advanced}
+      predicate:
+      - {property: svc.tls.latency.max, op: lte, value: 12, unit: ms}
+  - id: 'urn:ex:svc'
+    revision: 2.0.0
+    owner: team-svc
+    interfaces:
+    - id: api
+      guarantees:
+      - id: latency
+        predicate:
+        - {property: svc.latency.max, op: lte, value: 20, unit: ms}
+  acceptance:
+  - module: 'urn:ex:app@1.0.0'
+    by: team-app
+  - module: 'urn:ex:svc@2.0.0'
+    by: team-svc
+  bindings:
+  - consumer: 'urn:ex:app@1.0.0#latency'
+    provider: 'urn:ex:svc@2.0.0#api/latency'
+    mode: must_entail
+expect:
+  scoped_aggregate: COMPATIBLE
+  excluded:
+    'urn:ex:app@1.0.0#tls-latency': NOT_APPLICABLE

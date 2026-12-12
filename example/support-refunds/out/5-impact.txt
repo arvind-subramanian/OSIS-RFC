@@ -1,0 +1,34 @@
+OSIS impact   sha256:6a0a0235b04cfeb03d93277da8865c19cd6c56b52bf8d464c28acd7ab12cf21e -> sha256:84bdabff25b94a31f738dc8606b3b9b8260e839421ed553e3cd4dad3c10335c5
+
+  llm-gateway  3.0.0 -> 3.1.0
+    statements: unchanged
+    policy: unchanged
+    interface: breaking  support-tenant/token-quota=breaking
+    authority: unchanged
+    consumer affected: model-y-runtime@1.0.0#reasoning/token-quota
+
+  support-agent  2.0.0 -> 2.1.0
+    statements: {'changed': ['autonomous-refunds']}
+    obligations: {'amended': ['autonomous-refunds']}
+    policy: obligation amended
+    interface: unchanged  
+    authority: unchanged
+
+  Obligation changes:
+    model-y-runtime@1.0.0#reasoning/token-quota          CONFLICT -> ESTABLISHED
+    support-agent@2.0.0#ai-disclosure                    AWAITING_REVIEW -> None
+    support-agent@2.0.0#autonomous-refunds               CONFLICT -> None
+    support-agent@2.0.0#refund-accuracy                  NOT_ASSESSED -> None
+    support-agent@2.0.0#response-time                    NOT_ESTABLISHED -> None
+    support-agent@2.1.0#ai-disclosure                    None -> AWAITING_REVIEW
+    support-agent@2.1.0#autonomous-refunds               None -> ESTABLISHED
+    support-agent@2.1.0#refund-accuracy                  None -> SUPPORTED
+    support-agent@2.1.0#response-time                    None -> ESTABLISHED
+
+  Engineering status: CONFLICT -> OPEN
+
+  Review routing:
+    - llm-gateway: interface breaking; review by platform, platform-lead and the owners of 1 consuming binding(s)
+    - support-agent: obligation changed without a checked relation (autonomous-refunds); review by support-product
+
+  Impact on declared intent only. Unchanged intent does not establish unchanged implementation conformance.

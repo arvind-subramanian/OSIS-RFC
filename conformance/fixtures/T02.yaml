@@ -1,0 +1,62 @@
+id: T02
+title: Environment contradicts a provider assumption; the dependent guarantee cannot be relied on
+covers: [COMP-32, FND-06]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      'urn:ex:app': [team-app]
+      'urn:ex:model': [team-model]
+      'urn:ex:compute': [team-infra]
+  modules:
+  - id: 'urn:ex:app'
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      scope: module
+      predicate:
+      - {property: inference.latency.max, op: lte, value: 300, unit: ms}
+  - id: 'urn:ex:model'
+    revision: 1.0.0
+    owner: team-model
+    interfaces:
+    - id: inference
+      assumes:
+      - id: memory
+        predicate:
+        - {property: accelerator.memory, op: gte, value: 6, unit: GiB}
+      guarantees:
+      - id: latency
+        when: [memory]
+        predicate:
+        - {property: inference.latency.max, op: lte, value: 230, unit: ms}
+  - id: 'urn:ex:compute'
+    revision: 3.0.0
+    owner: team-infra
+    interfaces:
+    - id: accelerator
+      guarantees:
+      - id: memory
+        predicate:
+        - {property: accelerator.memory, op: eq, value: 4, unit: GiB}
+  acceptance:
+  - module: 'urn:ex:app@1.0.0'
+    by: team-app
+  - module: 'urn:ex:model@1.0.0'
+    by: team-model
+  - module: 'urn:ex:compute@3.0.0'
+    by: team-infra
+  bindings:
+  - consumer: 'urn:ex:app@1.0.0#latency'
+    provider: 'urn:ex:model@1.0.0#inference/latency'
+    mode: must_entail
+  - consumer: 'urn:ex:model@1.0.0#inference/memory'
+    provider: 'urn:ex:compute@3.0.0#accelerator/memory'
+    mode: must_entail
+expect:
+  scoped_aggregate: INCOMPATIBLE
+  findings:
+    'urn:ex:model@1.0.0#inference/memory': {status: CONFLICT, kind: inconsistent_with_required_environment}
+    'urn:ex:app@1.0.0#latency': {status: NOT_ESTABLISHED, reason: assumption_contradicted}

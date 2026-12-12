@@ -1,0 +1,99 @@
+id: S17
+title: Adding a natural-language precondition to a guarantee is not a checked refinement
+covers:
+- COMP-34
+- COMP-52
+operation: impact
+base:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:svc:
+      - own-svc
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: lat
+      type: requirement
+      scope: module
+      predicate:
+      - property: latency
+        op: lte
+        value: 100
+        unit: ms
+  - id: urn:ex:svc
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: lat
+        predicate:
+        - property: latency
+          op: lte
+          value: 90
+          unit: ms
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:svc@1.0.0
+    by: own-svc
+  bindings:
+  - consumer: urn:ex:app@1.0.0#lat
+    provider: urn:ex:svc@1.0.0#api/lat
+    mode: must_entail
+candidate:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:svc:
+      - own-svc
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: lat
+      type: requirement
+      scope: module
+      predicate:
+      - property: latency
+        op: lte
+        value: 100
+        unit: ms
+  - id: urn:ex:svc
+    revision: 1.1.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: lat
+        predicate:
+        - property: latency
+          op: lte
+          value: 90
+          unit: ms
+        when:
+        - warm
+      assumes:
+      - id: warm
+        text: An operator warms the cache every hour
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:svc@1.1.0
+    by: own-svc
+  bindings:
+  - consumer: urn:ex:app@1.0.0#lat
+    provider: urn:ex:svc@1.1.0#api/lat
+    mode: must_entail
+expect:
+  modules:
+    urn:ex:svc:
+      dimensions:
+        interface:
+          result: unknown
+          guarantees:
+            api/lat: unknown

@@ -1,0 +1,20 @@
+# Illustrative vocabulary. Not a standard; see standard_refs for the standards it would map to.
+id: pay
+version: 0.1.0
+standard_refs:
+- ISO 20022
+properties:
+- id: payment.lifecycle
+- id: payment.settlement_time
+  unit: s
+- id: ledger.postings_balance
+- id: stage.authorization_time
+  unit: s
+- id: stage.clearing_time
+  unit: s
+- id: stage.settlement_batch_time
+  unit: s
+- id: latency.max
+  unit: ms
+  meaning: time from payment request to authorization response
+  measurement_boundary: API gateway

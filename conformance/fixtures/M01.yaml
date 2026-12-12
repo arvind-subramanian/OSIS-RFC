@@ -1,0 +1,151 @@
+id: M01
+title: 'Assembly line baseline: interlock, timing, flow budget and inspection capability all satisfied'
+covers: [EXT-01, EXT-02]
+domain: manufacturing
+input:
+  evaluation_time: '2026-11-20T09:00:00Z'
+  mode: baseline
+  evaluation_policy:
+    admitted_evaluators: [osis.ext.spatial.v0, osis.ext.statemachine.v1, osis.ext.linear.v1]
+  context: {camera_calibration: CAL-118}
+  trust_registry:
+    authority:
+      urn:ex:assembly-line: [line-eng]
+      urn:ex:safety-functions: [safety-eng]
+      urn:ex:inspection-station: [quality-eng]
+      urn:ex:conveyor: [line-eng]
+      urn:ex:robot-cell: [cell-team]
+    domains:
+      urn:ex:safety-functions: ['urn:ex:safety-functions', 'urn:ex:robot-cell']
+  modules:
+  - id: urn:ex:assembly-line
+    revision: 3.0.0
+    kind: process
+    vocabulary: mfg
+    owner: line-eng
+    statements:
+    - id: robot-throughput
+      type: requirement
+      scope: module
+      predicate:
+      - {property: robot.cycle_time, op: lte, value: 40, unit: s}
+    - id: flow-time
+      type: requirement
+      scope: module
+      profile: osis.ext.linear.v1
+      predicate:
+      - {property: line.flow_time, op: lte, value: 120, unit: s}
+      aggregate:
+        rule: series_sum
+        of: ['urn:ex:robot-cell@2.0.0#cell/cycle', 'urn:ex:conveyor@1.0.0#transport/time', 'urn:ex:inspection-station@1.4.0#station/cycle']
+  - id: urn:ex:safety-functions
+    revision: 1.0.0
+    kind: policy
+    vocabulary: mfg
+    owner: safety-eng
+    statements:
+    - id: gate-interlock
+      type: requirement
+      subject: urn:ex:robot-cell
+      scope: module
+      profile: osis.ext.statemachine.v1
+      predicate:
+      - property: robot.behaviour
+        op: interlock
+        value:
+          on_event: gate_open
+          allowed_targets: [safe_stop]
+    - {id: no-certification, type: non_goal, scope: module, text: This module records the interlock commitment; it does not
+        certify functional safety or authorize operation.}
+  - id: urn:ex:robot-cell
+    revision: 2.0.0
+    kind: hardware
+    vocabulary: mfg
+    owner: cell-team
+    interfaces:
+    - id: cell
+      guarantees:
+      - id: behaviour
+        profile: osis.ext.statemachine.v1
+        predicate:
+        - property: robot.behaviour
+          op: implements
+          value:
+            states: [idle, normal_motion, safe_stop]
+            initial: idle
+            transitions:
+            - [idle, start, normal_motion]
+            - [normal_motion, cycle_done, idle]
+            - [idle, gate_open, safe_stop]
+            - [normal_motion, gate_open, safe_stop]
+            - [safe_stop, reset, idle]
+      - id: cycle
+        predicate:
+        - {property: robot.cycle_time, op: eq, value: 40, unit: s}
+      - id: output-interval
+        predicate:
+        - {property: part.arrival_interval, op: eq, value: 40, unit: s}
+  - id: urn:ex:conveyor
+    revision: 1.0.0
+    kind: hardware
+    vocabulary: mfg
+    owner: line-eng
+    interfaces:
+    - id: transport
+      guarantees:
+      - id: time
+        predicate:
+        - {property: conveyor.transport_time, op: eq, value: 20, unit: s}
+  - id: urn:ex:inspection-station
+    revision: 1.4.0
+    kind: hardware
+    vocabulary: mfg
+    owner: quality-eng
+    statements:
+    - id: capability
+      type: requirement
+      scope: module
+      route: evidence
+      predicate:
+      - {property: inspection.capability_cpk, op: gte, value: 1.33}
+      verification: {method: spc-capability-study, threshold: 1.33}
+    interfaces:
+    - id: station
+      assumes:
+      - id: arrival
+        predicate:
+        - {property: part.arrival_interval, op: gte, value: 38, unit: s}
+      guarantees:
+      - id: cycle
+        when: [arrival]
+        predicate:
+        - {property: inspection.cycle_time, op: eq, value: 38, unit: s}
+  acceptance:
+  - {module: 'urn:ex:assembly-line@3.0.0', by: line-eng}
+  - {module: 'urn:ex:safety-functions@1.0.0', by: safety-eng}
+  - {module: 'urn:ex:inspection-station@1.4.0', by: quality-eng}
+  - {module: 'urn:ex:conveyor@1.0.0', by: line-eng}
+  - {module: 'urn:ex:robot-cell@2.0.0', by: cell-team}
+  bindings:
+  - {consumer: 'urn:ex:assembly-line@3.0.0#robot-throughput', provider: 'urn:ex:robot-cell@2.0.0#cell/cycle', mode: must_entail}
+  - {consumer: 'urn:ex:safety-functions@1.0.0#gate-interlock', provider: 'urn:ex:robot-cell@2.0.0#cell/behaviour', mode: must_entail}
+  - {consumer: 'urn:ex:inspection-station@1.4.0#station/arrival', provider: 'urn:ex:robot-cell@2.0.0#cell/output-interval',
+    mode: must_entail}
+  evidence:
+  - claim: urn:ex:inspection-station@1.4.0#capability
+    method: spc-capability-study
+    lower: 1.41
+    upper: 1.58
+    provenance: capability study QS-77 (illustrative)
+    scope: {camera_calibration: CAL-118}
+expect:
+  engineering_status: SATISFIED
+  findings:
+    urn:ex:safety-functions@1.0.0#gate-interlock: {status: ESTABLISHED}
+    urn:ex:inspection-station@1.4.0#station/arrival: {status: ESTABLISHED}
+    urn:ex:assembly-line@3.0.0#flow-time:
+      status: ESTABLISHED
+      depends_on: {'urn:ex:robot-cell@2.0.0#cell/cycle': ESTABLISHED, 'urn:ex:conveyor@1.0.0#transport/time': ESTABLISHED,
+        'urn:ex:inspection-station@1.4.0#station/cycle': ESTABLISHED}
+  obligations:
+    urn:ex:inspection-station@1.4.0#capability: {route: evidence, outcome: SUPPORTED}

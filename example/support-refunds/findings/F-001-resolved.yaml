@@ -1,0 +1,12 @@
+# The same finding after resolution. Its history travels with it to the next agent.
+id: F-001
+status: resolved
+divergence: D6
+recorded_by: [dev-agent-3, eng-s]
+source_snapshot: snapshots/1-limit-500-model-y.yaml
+summary: Model Y needs at least 90,000 gateway tokens per minute; the support tenant's accepted quota is exactly 60,000
+related: ['urn:ex:model-y-runtime@1.0.0#reasoning/token-quota', 'urn:ex:support-agent@2.0.0#response-time']
+observation: {origin: provider-contract, trust: third-party, detail: 'model Y serving guide, section Capacity'}
+candidate_resolutions: [Stay on model X for this release, Reduce model Y context size and declare a revised contract,
+  Request a revised quota from platform (ChangeSet CS-17)]
+resolution: Platform accepted llm-gateway 3.1.0 with 120,000 tokens per minute (CS-19).

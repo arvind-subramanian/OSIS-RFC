@@ -1,0 +1,75 @@
+id: T36
+title: Conditions retained by two findings that cannot both hold make the composition incompatible
+covers: [COMP-32]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      'urn:ex:app': [team-app]
+      'urn:ex:svc': [team-svc]
+      'urn:ex:batch': [team-batch]
+  modules:
+  - id: 'urn:ex:app'
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      scope: module
+      predicate:
+      - {property: svc.latency.max, op: lte, value: 50, unit: ms}
+    - id: throughput
+      type: requirement
+      scope: module
+      predicate:
+      - {property: batch.throughput.rps, op: gte, value: 500}
+  - id: 'urn:ex:svc'
+    revision: 2.0.0
+    owner: team-svc
+    interfaces:
+    - id: api
+      assumes:
+      - id: low-load
+        external: true
+        predicate:
+        - {property: workload.rps, op: lte, value: 100}
+      guarantees:
+      - id: latency
+        when: [low-load]
+        predicate:
+        - {property: svc.latency.max, op: lte, value: 20, unit: ms}
+  - id: 'urn:ex:batch'
+    revision: 1.4.0
+    owner: team-batch
+    interfaces:
+    - id: api
+      assumes:
+      - id: high-load
+        external: true
+        predicate:
+        - {property: workload.rps, op: gte, value: 200}
+      guarantees:
+      - id: throughput
+        when: [high-load]
+        predicate:
+        - {property: batch.throughput.rps, op: gte, value: 800}
+  acceptance:
+  - module: 'urn:ex:app@1.0.0'
+    by: team-app
+  - module: 'urn:ex:svc@2.0.0'
+    by: team-svc
+  - module: 'urn:ex:batch@1.4.0'
+    by: team-batch
+  bindings:
+  - consumer: 'urn:ex:app@1.0.0#latency'
+    provider: 'urn:ex:svc@2.0.0#api/latency'
+    mode: must_entail
+  - consumer: 'urn:ex:app@1.0.0#throughput'
+    provider: 'urn:ex:batch@1.4.0#api/throughput'
+    mode: must_entail
+expect:
+  scoped_aggregate: INCOMPATIBLE
+  aggregate_conflicts: [unsatisfiable_conditions]
+  findings:
+    'urn:ex:app@1.0.0#latency': {status: CONDITIONAL}
+    'urn:ex:app@1.0.0#throughput': {status: CONDITIONAL}

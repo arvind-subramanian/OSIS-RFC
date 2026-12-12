@@ -1,0 +1,26 @@
+id: A18
+title: A mandatory statement with no scope is reported unscoped, never evaluated as universal
+covers: [FND-24]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      'urn:ex:app': [team-app]
+  modules:
+  - id: 'urn:ex:app'
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: encrypt
+      type: requirement
+      predicate:
+      - property: storage.encrypted
+        op: eq
+        value: 'yes'
+  acceptance:
+  - module: 'urn:ex:app@1.0.0'
+    by: team-app
+expect:
+  scoped_aggregate: UNKNOWN
+  findings:
+    'urn:ex:app@1.0.0#encrypt': {status: UNRESOLVED, reason: unscoped}

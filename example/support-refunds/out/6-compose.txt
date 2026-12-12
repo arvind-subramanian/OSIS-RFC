@@ -1,0 +1,17 @@
+OSIS compose   snapshot sha256:84bdabff25b94a31f738dc8606b3b9b8260e839421ed553e3cd4dad3c10335c5   mode baseline   at 2026-11-09T09:00:00+00:00
+
+Does it fit?    contract route    scoped COMPATIBLE   system COMPATIBLE
+  ESTABLISHED      model-y-runtime@1.0.0#reasoning/token-quota          
+  ESTABLISHED      support-agent@2.1.0#autonomous-refunds               
+  ESTABLISHED      support-agent@2.1.0#response-time                    
+
+Does it work?   evidence route
+  SUPPORTED        support-agent@2.1.0#refund-accuracy                  
+
+Needs a decision  review route
+  AWAITING_REVIEW  support-agent@2.1.0#ai-disclosure                    
+
+May we ship?    governance
+
+Engineering status: OPEN
+  open: support-agent@2.1.0#ai-disclosure

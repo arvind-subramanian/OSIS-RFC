@@ -1,0 +1,1214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:osis:schema:osis-core-v0",
+  "title": "OSIS core interchange binding v0 (osis.json.v0): evaluation snapshot, release 1.0.0-draft.1",
+  "description": "OSIS-0200. A snapshot is the complete input to compose, project and impact. YAML authoring uses the same model.",
+  "type": "object",
+  "properties": {
+    "evaluation_time": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "mode": {
+      "enum": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    "variant": {
+      "type": "object"
+    },
+    "context": {
+      "type": "object"
+    },
+    "evaluation_scope": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^@#\\s]+@[^@#\\s]+#[^\\s]+$"
+      }
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evaluation_policy": {
+      "type": "object",
+      "properties": {
+        "attesting_authorities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allow_self_acceptance": {
+          "type": "boolean"
+        },
+        "admitted_evaluators": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "trusted_context": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Context keys the evaluation policy admits as trusted facts that may discharge assumptions (OSIS-0002 §8.2, COMP-49)."
+        }
+      },
+      "required": [],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "trust_registry": {
+      "$ref": "#/$defs/trust_registry"
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/module"
+      }
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/acceptance"
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/binding"
+      }
+    },
+    "waivers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/waiver"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "attestations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/attestation"
+      }
+    },
+    "advisory": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/advisory"
+      }
+    },
+    "governance": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/disposition"
+      }
+    },
+    "changesets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/changeset"
+      }
+    },
+    "findings_log": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "task": {
+      "$ref": "#/$defs/task"
+    },
+    "vocabularies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vocabulary"
+      }
+    },
+    "mappings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/mapping"
+      }
+    }
+  },
+  "required": [
+    "trust_registry",
+    "modules"
+  ],
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "atom": {
+      "type": "object",
+      "properties": {
+        "property": {
+          "type": "string",
+          "minLength": 1
+        },
+        "op": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Scalar operators are eq, neq, lt, lte, gt, gte, in. Extension profiles define their own (OSIS-0006)."
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "minItems": 1
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\s#/@]+$"
+        },
+        "statistic": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the bound constrains: 'bound' for a hard bound on every value, or a statistic such as 'p50', 'p99', 'mean'. Bounds of different statistics are never compared or summed (COMP-47)."
+        }
+      },
+      "required": [
+        "property",
+        "op",
+        "value"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "predicate": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/atom"
+      },
+      "minItems": 1
+    },
+    "scope": {
+      "oneOf": [
+        {
+          "const": "module"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "statement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\s#/@]+$"
+        },
+        "type": {
+          "enum": [
+            "objective",
+            "capability",
+            "requirement",
+            "constraint",
+            "invariant",
+            "assumption",
+            "guarantee",
+            "decision",
+            "non_goal",
+            "verification_obligation",
+            "concern",
+            "question"
+          ]
+        },
+        "force": {
+          "enum": [
+            "mandatory",
+            "preferred",
+            "informational"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "applies_when": {
+          "type": "object"
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "predicate": {
+          "$ref": "#/$defs/predicate"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "route": {
+          "enum": [
+            "contract",
+            "evidence",
+            "review"
+          ]
+        },
+        "verification": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "minLength": 1
+            },
+            "statistic": {
+              "type": "string",
+              "minLength": 1
+            },
+            "threshold": {
+              "type": "number"
+            },
+            "direction": {
+              "enum": [
+                "at_least",
+                "at_most"
+              ],
+              "description": "Which side of the threshold passes. Defaults to the direction of a single-bound predicate (COMP-44)."
+            }
+          },
+          "required": [],
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": true
+        },
+        "enforcement": {
+          "enum": [
+            "advisory",
+            "checked",
+            "enforced"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin": {
+          "enum": [
+            "declared",
+            "inferred",
+            "observed",
+            "domain_knowledge"
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "aggregate": {
+          "type": "object",
+          "properties": {
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "of": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[^@#\\s]+@[^@#\\s]+#[^\\s]+$"
+              },
+              "minItems": 1
+            },
+            "property": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The stage property each aggregated guarantee contributes (COMP-47). Required when a guarantee bounds more than one property of the obligation's dimension."
+            }
+          },
+          "required": [
+            "rule",
+            "of"
+          ],
+          "additionalProperties": false
+        },
+        "elaboration": {
+          "enum": [
+            "identified",
+            "investigated",
+            "partial",
+            "unresolved",
+            "inapplicable",
+            "committed"
+          ]
+        },
+        "addressed_by": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "concern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "viewpoint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "knowledge_source": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "assumption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\s#/@]+$"
+        },
+        "predicate": {
+          "$ref": "#/$defs/predicate"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "external": {
+          "type": "boolean"
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "guarantee": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\s#/@]+$"
+        },
+        "predicate": {
+          "$ref": "#/$defs/predicate"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\s#/@]+$"
+          }
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "disclosed": {
+          "type": "boolean"
+        },
+        "enforcement": {
+          "enum": [
+            "advisory",
+            "checked",
+            "enforced"
+          ]
+        },
+        "scope": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Conditions under which the guarantee is offered. An obligation is discharged only if its own scope states the same conditions (COMP-48)."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "interface": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\s#/@]+$"
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "disclosed": {
+          "type": "boolean"
+        },
+        "assumes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assumption"
+          }
+        },
+        "guarantees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/guarantee"
+          }
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "module": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[^@#\\s]+$"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "pinnable": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/statement"
+          }
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interface"
+          }
+        },
+        "kind": {
+          "enum": [
+            "system",
+            "software",
+            "hardware",
+            "data",
+            "model",
+            "environment",
+            "process",
+            "organisation",
+            "policy"
+          ]
+        },
+        "vocabulary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "revision"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "consumer": {
+          "type": "string",
+          "pattern": "^[^@#\\s]+@[^@#\\s]+#[^\\s]+$"
+        },
+        "provider": {
+          "type": "string",
+          "pattern": "^[^@#\\s]+@[^@#\\s]+#[^\\s]+$"
+        },
+        "mode": {
+          "enum": [
+            "must_entail",
+            "informational"
+          ]
+        }
+      },
+      "required": [
+        "consumer",
+        "provider",
+        "mode"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "acceptance": {
+      "type": "object",
+      "properties": {
+        "module": {
+          "type": "string",
+          "pattern": "^[^@#\\s]+@[^@#\\s]+$"
+        },
+        "statements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "reviewed_digest": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "module",
+        "by"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "waiver": {
+      "type": "object",
+      "properties": {
+        "obligation": {
+          "type": "string",
+          "pattern": "^[^@#\\s]+@[^@#\\s]+#[^\\s]+$"
+        },
+        "approved_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expires": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compensating_controls": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "universal": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "obligation",
+        "approved_by",
+        "expires"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "pattern": "^[^@#\\s]+@[^@#\\s]+#[^\\s]+$"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "object"
+        },
+        "universal": {
+          "type": "boolean"
+        },
+        "result": {
+          "enum": [
+            "supports",
+            "contradicts"
+          ]
+        },
+        "estimate": {
+          "type": "number"
+        },
+        "lower": {
+          "type": "number"
+        },
+        "upper": {
+          "type": "number"
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "run": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The implementation, model or configuration the evidence was obtained from (FND-09)."
+        }
+      },
+      "required": [
+        "claim"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "attestation": {
+      "type": "object",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "pattern": "^[^@#\\s]+@[^@#\\s]+#[^\\s]+$"
+        },
+        "claim_type": {
+          "enum": [
+            "semantic",
+            "assurance"
+          ]
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "basis": {
+          "enum": [
+            "human_attested",
+            "externally_attested"
+          ]
+        },
+        "grounds": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verdict": {
+          "enum": [
+            "accepts",
+            "rejects"
+          ]
+        }
+      },
+      "required": [
+        "by",
+        "claim",
+        "claim_type",
+        "verdict"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "advisory": {
+      "type": "object",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "pattern": "^[^@#\\s]+@[^@#\\s]+#[^\\s]+$"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "enum": [
+            "SUPPORTS",
+            "CONTRADICTS",
+            "INCONCLUSIVE"
+          ]
+        },
+        "basis": {
+          "const": "agent_assessed"
+        }
+      },
+      "required": [
+        "claim",
+        "by",
+        "value"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "disposition": {
+      "type": "object",
+      "properties": {
+        "claim": {
+          "type": "string",
+          "pattern": "^[^@#\\s]+@[^@#\\s]+#[^\\s]+$"
+        },
+        "disposition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "claim",
+        "disposition"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "principal_chain": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "changeset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\s#/@]+$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[^@#\\s]+@[^@#\\s]+$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authored_by": {
+          "$ref": "#/$defs/principal_chain"
+        },
+        "accepted_by": {
+          "$ref": "#/$defs/principal_chain"
+        },
+        "delegated_authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewed_digest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_module": {
+          "$ref": "#/$defs/module"
+        }
+      },
+      "required": [
+        "id",
+        "target",
+        "authored_by"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "trust_registry": {
+      "type": "object",
+      "properties": {
+        "authority": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "domains": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "delegations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": "Legacy form: equivalent to {principals: [...], permits: [descriptive_only]}"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "principals": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1
+                    },
+                    "permits": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "descriptive_only",
+                          "commitments"
+                        ]
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "principals",
+                    "permits"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "authority"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\s#/@]+$"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "disposed",
+            "resolved",
+            "reopened"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^@#\\s]+@[^@#\\s]+#[^\\s]+$"
+          }
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "observation": {
+          "type": "object"
+        },
+        "candidate_resolutions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "recorded_by": {
+          "$ref": "#/$defs/principal_chain"
+        },
+        "source_snapshot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "divergence": {
+          "pattern": "^D(?:[1-9]|10)$"
+        },
+        "resolution": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "summary"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\s#/@]+$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "budget": {
+          "type": "object",
+          "properties": {
+            "max_statements": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [],
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        },
+        "viewpoint": {
+          "type": "string"
+        },
+        "participant_kind": {
+          "enum": [
+            "human",
+            "agent",
+            "tool",
+            "team"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "subjects"
+      ],
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "vocabulary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "standard_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "properties"
+      ]
+    },
+    "mapping": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conditions": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loss": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "enum": [
+            "forward"
+          ]
+        },
+        "applies_when": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "accepted_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The principal, with authority over the relying consumer module, who accepted this mapping (COMP-53)."
+        }
+      },
+      "required": [
+        "accepted_by",
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

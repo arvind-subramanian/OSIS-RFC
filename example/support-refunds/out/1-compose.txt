@@ -1,0 +1,21 @@
+OSIS compose   snapshot sha256:6a0a0235b04cfeb03d93277da8865c19cd6c56b52bf8d464c28acd7ab12cf21e   mode baseline   at 2026-11-02T09:00:00+00:00
+
+Does it fit?    contract route    scoped INCOMPATIBLE   system INCOMPATIBLE
+  CONFLICT         model-y-runtime@1.0.0#reasoning/token-quota          inconsistent_with_required_environment
+  CONFLICT         support-agent@2.0.0#autonomous-refunds               inconsistent_commitments
+  NOT_ESTABLISHED  support-agent@2.0.0#response-time                    assumption_contradicted
+
+Does it work?   evidence route
+  NOT_ASSESSED     support-agent@2.0.0#refund-accuracy                  evidence_out_of_scope
+
+Needs a decision  review route
+  AWAITING_REVIEW  support-agent@2.0.0#ai-disclosure                    
+
+May we ship?    governance
+
+Engineering status: CONFLICT
+  open: model-y-runtime@1.0.0#reasoning/token-quota
+  open: support-agent@2.0.0#ai-disclosure
+  open: support-agent@2.0.0#autonomous-refunds
+  open: support-agent@2.0.0#refund-accuracy
+  open: support-agent@2.0.0#response-time

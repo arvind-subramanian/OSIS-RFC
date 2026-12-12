@@ -1,0 +1,29 @@
+# Illustrative vocabulary. Not a standard; see standard_refs for the standards it would map to.
+id: mfg
+version: 0.1.0
+description: Illustrative manufacturing vocabulary
+standard_refs:
+- ISA-95
+- OPC UA
+- AutomationML
+- IEC 61131-3
+properties:
+- id: robot.behaviour
+  profile: osis.ext.statemachine.v1
+- id: robot.cycle_time
+  unit: s
+- id: part.arrival_interval
+  unit: s
+  meaning: interval between parts delivered to the next station
+- id: conveyor.transport_time
+  unit: s
+- id: inspection.cycle_time
+  unit: s
+- id: inspection.latency
+  unit: s
+  meaning: time from image capture to accept/reject decision
+- id: inspection.capability_cpk
+  meaning: process capability index of the measured characteristic
+- id: line.flow_time
+  unit: s
+  meaning: time for one part to traverse the line

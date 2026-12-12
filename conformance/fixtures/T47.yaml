@@ -1,0 +1,31 @@
+id: T47
+title: Test sign-off and risk acceptance are recorded on their own axes; the review-route obligation stays open
+covers: [FND-17, COMP-13]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  evaluation_policy:
+    attesting_authorities: [pac-assurance-board]
+  trust_registry:
+    authority:
+      urn:ex:app: [team-app]
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - {id: first-match, type: invariant, scope: module, text: 'The enforcement decision is a function only of the active policy
+        generation and flow attributes, under first-match semantics.'}
+  acceptance:
+  - {module: 'urn:ex:app@1.0.0', by: team-app}
+  attestations:
+  - {claim: 'urn:ex:app@1.0.0#first-match', claim_type: assurance, verdict: accepts, by: test-board, grounds: 'Differential tests VO-3 against
+      the reference interpreter, 2.1M cases'}
+  governance:
+  - {claim: 'urn:ex:app@1.0.0#first-match', disposition: risk_accepted, by: pac}
+expect:
+  engineering_status: OPEN
+  obligations:
+    urn:ex:app@1.0.0#first-match: {route: review, outcome: AWAITING_REVIEW}
+  governance:
+    dispositions:
+      urn:ex:app@1.0.0#first-match: {disposition: risk_accepted, by: pac, claim_type: governance}

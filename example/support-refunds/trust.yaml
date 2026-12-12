@@ -1,0 +1,7 @@
+# Trust registry. Supplied by the organisation, independently of the modules (FND-23).
+# Authority to accept or amend a module comes from here, never from fields inside the module.
+authority:
+  urn:ex:support-agent: [support-product]
+  urn:ex:model-y-runtime: [ai-platform]
+  urn:ex:llm-gateway: [platform, platform-lead]
+  urn:ex:payments-refunds: [finance-controls]

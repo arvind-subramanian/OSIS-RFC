@@ -1,0 +1,66 @@
+id: S14
+title: A projection shows a waived policy and the waiver that relaxes it
+covers:
+- PRJ-17
+- FND-22
+- PRJ-09
+operation: project
+task:
+  id: export
+  subjects:
+  - urn:ex:app
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:policy:
+      - own-policy
+    domains:
+      urn:ex:policy:
+      - urn:ex:policy
+      - urn:ex:app
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: goal
+      type: objective
+      force: informational
+      text: Ship the report export
+  - id: urn:ex:policy
+    revision: 1.0.0
+    statements:
+    - id: no-egress
+      type: constraint
+      scope: module
+      subject: urn:ex:app
+      predicate:
+      - property: egress
+        op: eq
+        value: deny
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:policy@1.0.0
+    by: own-policy
+  bindings: []
+  context:
+    environment: production
+  waivers:
+  - obligation: urn:ex:policy@1.0.0#no-egress
+    approved_by: own-policy
+    expires: '2027-01-01T00:00:00Z'
+    scope:
+      environment: production
+    rationale: Vendor migration window
+expect:
+  status: PROJECTED
+  waivers_applying:
+  - obligation: urn:ex:policy@1.0.0#no-egress
+    approved_by: own-policy
+    expires: '2027-01-01T00:00:00Z'
+    scope:
+      environment: production
+    rationale: Vendor migration window

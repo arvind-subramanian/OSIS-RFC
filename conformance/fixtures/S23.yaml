@@ -1,0 +1,37 @@
+id: S23
+title: An admitted review that rejects puts the review-route obligation in conflict
+covers:
+- FND-31
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: privacy
+      type: constraint
+      scope: module
+      text: Personal data stays in the EU region
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  bindings: []
+  evaluation_policy:
+    attesting_authorities:
+    - privacy-office
+  attestations:
+  - claim: urn:ex:app@1.0.0#privacy
+    claim_type: semantic
+    verdict: rejects
+    by: privacy-office
+    grounds: Backups replicate to a US region
+expect:
+  engineering_status: CONFLICT
+  obligations:
+    urn:ex:app@1.0.0#privacy:
+      route: review
+      outcome: REJECTED

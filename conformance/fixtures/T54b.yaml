@@ -1,0 +1,38 @@
+id: T54b
+title: An empty predicate is invalid input, never a tautology that establishes everything
+covers: [COMP-39]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app: [team-app]
+      urn:ex:svc: [team-svc]
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      force: mandatory
+      scope: module
+      predicate: []
+  - id: urn:ex:svc
+    revision: 2.0.0
+    owner: team-svc
+    interfaces:
+    - id: api
+      guarantees:
+      - id: latency
+        predicate:
+        - {property: svc.latency.max, op: lte, value: 20, unit: ms}
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    statements: ['*']
+    by: team-app
+  - module: urn:ex:svc@2.0.0
+    statements: ['*']
+    by: team-svc
+  bindings:
+  - {consumer: 'urn:ex:app@1.0.0#latency', provider: 'urn:ex:svc@2.0.0#api/latency', mode: must_entail}
+expect: {status: INVALID_INPUT, error_contains: '/modules/0/statements/0/predicate:'}  # the path, not the validator's wording, which differs between libraries

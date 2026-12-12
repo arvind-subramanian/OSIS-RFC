@@ -1,0 +1,222 @@
+status: PROJECTED
+operation: project
+engine: 1.0.0-draft.1
+mode: baseline
+snapshot: sha256:84bdabff25b94a31f738dc8606b3b9b8260e839421ed553e3cd4dad3c10335c5
+evaluation_time: '2026-11-09T09:00:00+00:00'
+task:
+  id: TASK-B
+  description: Prepare the model Y rollout on the new gateway quota
+  subjects:
+  - urn:ex:support-agent
+evaluation_identity: sha256:0b3729b817dd6ea13987f50c96fc09c18a6dec6f3c3e9ad5192b59ac07bfa60c
+findings_identity: sha256:8bbb4a5090132975a09af4291a8afba3ed4a52f245adc119e7e740eec48cc0a6
+declared_dependency_context:
+- ref: urn:ex:llm-gateway@3.1.0#support-tenant/token-quota
+  type: guarantees
+  force: mandatory
+  predicate:
+  - property: gateway.tokens_per_minute
+    op: eq
+    value: 120000
+  authority:
+  - platform
+  - platform-lead
+  standing: accepted
+  governing: false
+- ref: urn:ex:model-y-runtime@1.0.0#reasoning/latency
+  type: guarantees
+  force: mandatory
+  predicate: &id008
+  - property: reply.latency.p95
+    op: lte
+    value: 6
+    unit: s
+  authority:
+  - ai-platform
+  standing: accepted
+  governing: false
+- ref: urn:ex:model-y-runtime@1.0.0#reasoning/token-quota
+  type: assumes
+  force: mandatory
+  predicate:
+  - property: gateway.tokens_per_minute
+    op: gte
+    value: 90000
+  authority:
+  - ai-platform
+  standing: accepted
+  governing: false
+- ref: urn:ex:payments-refunds@4.0.0#refund-api/autonomous-limit
+  type: guarantees
+  force: mandatory
+  predicate: &id007
+  - property: refund.autonomous_limit_usd
+    op: eq
+    value: 100
+  authority:
+  - finance-controls
+  standing: accepted
+  governing: false
+- ref: urn:ex:support-agent@2.1.0#ai-disclosure
+  type: constraint
+  force: mandatory
+  scope: module
+  text: Customers are told when a refund decision was made by an AI agent, and how to reach a person.
+  authority:
+  - support-product
+  standing: accepted
+  governing: true
+- ref: urn:ex:support-agent@2.1.0#autonomous-refunds
+  type: requirement
+  force: mandatory
+  scope: &id001
+    channel: chat
+  predicate: &id002
+  - property: refund.autonomous_limit_usd
+    op: lte
+    value: 100
+  authority:
+  - support-product
+  standing: accepted
+  governing: true
+- ref: urn:ex:support-agent@2.1.0#refund-accuracy
+  type: requirement
+  force: mandatory
+  scope: &id005
+    eval: refund-eval-v2
+  predicate: &id006
+  - property: refund.decision_accuracy
+    op: gte
+    value: 0.98
+  route: evidence
+  authority:
+  - support-product
+  standing: accepted
+  governing: true
+- ref: urn:ex:support-agent@2.1.0#response-time
+  type: requirement
+  force: mandatory
+  scope: &id003
+    channel: chat
+  predicate: &id004
+  - property: reply.latency.p95
+    op: lte
+    value: 8
+    unit: s
+  authority:
+  - support-product
+  standing: accepted
+  governing: true
+coverage:
+  declared_graph: selected_closure
+  task_relevance: not_assessed
+  withheld: []
+  source_scope:
+  - urn:ex:support-agent
+governing:
+- ref: urn:ex:support-agent@2.1.0#autonomous-refunds
+  type: requirement
+  force: mandatory
+  scope: *id001
+  predicate: *id002
+  authority:
+  - support-product
+- ref: urn:ex:support-agent@2.1.0#response-time
+  type: requirement
+  force: mandatory
+  scope: *id003
+  predicate: *id004
+  authority:
+  - support-product
+- ref: urn:ex:support-agent@2.1.0#refund-accuracy
+  type: requirement
+  force: mandatory
+  scope: *id005
+  predicate: *id006
+  route: evidence
+  authority:
+  - support-product
+- ref: urn:ex:support-agent@2.1.0#ai-disclosure
+  type: constraint
+  force: mandatory
+  scope: module
+  text: Customers are told when a refund decision was made by an AI agent, and how to reach a person.
+  authority:
+  - support-product
+pending: []
+non_goals:
+- ref: urn:ex:support-agent@2.1.0#no-account-changes
+  type: non_goal
+  force: informational
+  scope: module
+  text: The agent does not change payment methods, account ownership or order contents.
+  authority:
+  - support-product
+policies_applying: []
+waivers_applying: []
+depends_on:
+- consumer: urn:ex:support-agent@2.1.0#autonomous-refunds
+  provider: urn:ex:payments-refunds@4.0.0#refund-api/autonomous-limit
+  mode: must_entail
+  guarantee: *id007
+  provider_assumptions: []
+  provider_authority:
+  - finance-controls
+- consumer: urn:ex:support-agent@2.1.0#response-time
+  provider: urn:ex:model-y-runtime@1.0.0#reasoning/latency
+  mode: must_entail
+  guarantee: *id008
+  provider_assumptions:
+  - urn:ex:model-y-runtime@1.0.0#reasoning/token-quota
+  provider_authority:
+  - ai-platform
+relied_on_by: []
+concerns: []
+open_questions: []
+shared_properties: []
+domain_knowledge: []
+findings:
+- id: F-001
+  status: resolved
+  divergence: D6
+  summary: Model Y needs at least 90,000 gateway tokens per minute; the support tenant's accepted quota is exactly
+    60,000
+  related:
+  - urn:ex:model-y-runtime@1.0.0#reasoning/token-quota
+  - urn:ex:support-agent@2.0.0#response-time
+  observation:
+    origin: provider-contract
+    trust: third-party
+    detail: model Y serving guide, section Capacity
+  candidate_resolutions:
+  - Stay on model X for this release
+  - Reduce model Y context size and declare a revised contract
+  - Request a revised quota from platform (ChangeSet CS-17)
+  resolution: Platform accepted llm-gateway 3.1.0 with 120,000 tokens per minute (CS-19).
+  recorded_by:
+  - dev-agent-3
+  - eng-s
+  source_snapshot: snapshots/1-limit-500-model-y.yaml
+current_evaluation:
+  urn:ex:support-agent@2.1.0#autonomous-refunds:
+    route: contract
+    outcome: ESTABLISHED
+  urn:ex:support-agent@2.1.0#response-time:
+    route: contract
+    outcome: ESTABLISHED
+  urn:ex:support-agent@2.1.0#refund-accuracy:
+    route: evidence
+    outcome: SUPPORTED
+  urn:ex:support-agent@2.1.0#ai-disclosure:
+    route: review
+    outcome: AWAITING_REVIEW
+  urn:ex:model-y-runtime@1.0.0#reasoning/token-quota:
+    route: contract
+    outcome: ESTABLISHED
+engineering_status: OPEN
+completeness: complete
+omitted_mandatory: []
+permissions: 'none: a projection conveys context and grants no tool, resource or approval rights (FND-10)'
+limitations: []
+

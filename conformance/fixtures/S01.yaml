@@ -1,0 +1,46 @@
+id: S01
+title: An upper-bound obligation is contradicted by a measured interval above the threshold
+covers:
+- COMP-44
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: claim
+      type: requirement
+      scope: module
+      predicate:
+      - property: geo.error
+        op: lte
+        value: 0.3
+        unit: m
+      route: evidence
+      verification:
+        method: m
+        threshold: 0.3
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  bindings: []
+  context:
+    region: north
+  evidence:
+  - claim: urn:ex:app@1.0.0#claim
+    method: m
+    target: build 412
+    lower: 0.8
+    upper: 0.9
+    scope:
+      region: north
+expect:
+  engineering_status: CONFLICT
+  obligations:
+    urn:ex:app@1.0.0#claim:
+      route: evidence
+      outcome: CONTRADICTED

@@ -1,0 +1,65 @@
+extension:
+  id: osis.ext.spatial.v0
+  version: 1.0.0-draft.1
+  maturity: Experimental
+  kind: evaluator
+  summary: Planar relations between declared axis-aligned extents in one coordinate reference system.
+  publisher: OSIS editors (reference implementation)
+provides:
+  profile: osis.ext.spatial.v0
+  evaluator_id: osis-ref-spatial
+  operations:
+  - entails
+  provider_operators:
+  - eq
+  consumer_operators:
+  - covers
+  - within
+  - intersects
+depends_on:
+- id: osis.core
+  version: '>=1.0.0-draft.1 <1.1'
+value_schema:
+  type: object
+  required:
+  - bbox
+  - crs
+  properties:
+    bbox:
+      type: array
+      items:
+        type: number
+      minItems: 4
+      maxItems: 4
+    crs:
+      type: string
+evaluation_contract:
+  request: consumer atoms, provider atoms (or aggregate inputs), profile, evaluator version
+  response: '{result, reason, detail, counterexample?}'
+  results:
+    entailed: consumer relation holds for the declared provider extent
+    contradicts: the declared extents cannot satisfy the relation
+    unknown: semantic_mapping when CRSs differ (no reprojection); unsupported_construct otherwise
+  invalid_values: rejected before evaluation (INVALID_INPUT); never a verdict
+compatibility:
+  breaking_change_policy: a change that turns any prior entailed into contradicts or unknown is a new major profile
+    id
+trust:
+  execution_authority: none
+  installs_code: false
+  network_access: false
+  deterministic: true
+known_limits:
+- Axis-aligned bounding boxes only
+- No reprojection between coordinate reference systems
+- Does not assess positional accuracy
+standard_refs:
+- OGC Simple Features (relations named after)
+- EPSG registry (CRS identifiers)
+conformance_fixtures:
+- G01
+- G02
+- G04
+- G05
+- A32
+implementation: conformance/evaluators/spatial.py

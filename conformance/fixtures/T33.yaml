@@ -1,0 +1,27 @@
+id: T33
+title: An agent's judgement that a natural-language obligation holds is advisory and changes nothing
+covers: [FND-17]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app: [team-app]
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - {id: first-match, type: invariant, scope: module, text: 'The enforcement decision is a function only of the active policy
+        generation and flow attributes, under first-match semantics.'}
+  acceptance:
+  - {module: 'urn:ex:app@1.0.0', by: team-app}
+  advisory:
+  - {claim: 'urn:ex:app@1.0.0#first-match', by: agent-review-3, value: SUPPORTS, basis: agent_assessed}
+expect:
+  scoped_aggregate: NO_APPLICABLE_OBLIGATIONS
+  engineering_status: OPEN
+  open_obligations: ['urn:ex:app@1.0.0#first-match']
+  obligations:
+    urn:ex:app@1.0.0#first-match: {route: review, outcome: AWAITING_REVIEW}
+  advisory:
+  - {claim: 'urn:ex:app@1.0.0#first-match', by: agent-review-3, value: SUPPORTS, basis: agent_assessed}

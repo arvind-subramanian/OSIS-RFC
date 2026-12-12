@@ -1,0 +1,53 @@
+id: T09
+title: Contradictory mandatory policies conflict; both authorities are preserved, neither wins by default
+covers: [COMP-15, COMP-16]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      'urn:ex:policy-forensics': [office-sec]
+      'urn:ex:policy-privacy': [office-priv]
+    domains:
+      'urn:ex:policy-forensics':
+      - 'urn:ex:policy-forensics'
+      - 'urn:ex:telemetry'
+      'urn:ex:policy-privacy':
+      - 'urn:ex:policy-privacy'
+      - 'urn:ex:telemetry'
+  modules:
+  - id: 'urn:ex:policy-forensics'
+    revision: 1.0.0
+    owner: office-sec
+    statements:
+    - id: retain
+      type: constraint
+      subject: 'urn:ex:telemetry'
+      scope: module
+      predicate:
+      - {property: telemetry.capture.retention_days, op: gte, value: 7}
+  - id: 'urn:ex:policy-privacy'
+    revision: 1.0.0
+    owner: office-priv
+    statements:
+    - id: minimise
+      type: constraint
+      subject: 'urn:ex:telemetry'
+      scope: module
+      predicate:
+      - {property: telemetry.capture.retention_days, op: lte, value: 1}
+  acceptance:
+  - module: 'urn:ex:policy-forensics@1.0.0'
+    by: office-sec
+  - module: 'urn:ex:policy-privacy@1.0.0'
+    by: office-priv
+expect:
+  scoped_aggregate: INCOMPATIBLE
+  findings:
+    'urn:ex:policy-forensics@1.0.0#retain':
+      status: CONFLICT
+      kind: policy_contradiction
+      authorities: [office-priv, office-sec]
+    'urn:ex:policy-privacy@1.0.0#minimise':
+      status: CONFLICT
+      kind: policy_contradiction
+      authorities: [office-priv, office-sec]

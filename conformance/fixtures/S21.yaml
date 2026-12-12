@@ -1,0 +1,64 @@
+id: S21
+title: One guarantee relied on by several obligations is reported as shared reliance
+covers:
+- COMP-50
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:gpu:
+      - own-gpu
+      urn:ex:model-a:
+      - own-model-a
+      urn:ex:model-b:
+      - own-model-b
+  modules:
+  - id: urn:ex:gpu
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: mem
+        predicate:
+        - property: accelerator.memory
+          op: eq
+          value: 8
+          unit: GiB
+  - id: urn:ex:model-a
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees: []
+      assumes: &id001
+      - id: mem
+        predicate:
+        - property: accelerator.memory
+          op: gte
+          value: 6
+          unit: GiB
+  - id: urn:ex:model-b
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees: []
+      assumes: *id001
+  acceptance:
+  - module: urn:ex:gpu@1.0.0
+    by: own-gpu
+  - module: urn:ex:model-a@1.0.0
+    by: own-model-a
+  - module: urn:ex:model-b@1.0.0
+    by: own-model-b
+  bindings:
+  - consumer: urn:ex:model-a@1.0.0#api/mem
+    provider: urn:ex:gpu@1.0.0#api/mem
+    mode: must_entail
+  - consumer: urn:ex:model-b@1.0.0#api/mem
+    provider: urn:ex:gpu@1.0.0#api/mem
+    mode: must_entail
+expect:
+  shared_reliance:
+    guarantees:
+      urn:ex:gpu@1.0.0#api/mem:
+      - urn:ex:model-a@1.0.0#api/mem
+      - urn:ex:model-b@1.0.0#api/mem

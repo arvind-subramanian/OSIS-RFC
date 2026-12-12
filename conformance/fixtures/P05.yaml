@@ -1,0 +1,183 @@
+id: P05
+title: Projection for the edge-vision task shows the line budget that aggregates its latency, and the alternative provider
+  of the same property
+covers: [PRJ-03, PRJ-12]
+domain: cross-domain
+operation: project
+task:
+  id: TASK-X
+  description: Reduce edge inference latency
+  subjects: ['urn:ex:vision-edge']
+input:
+  evaluation_time: '2026-11-20T09:00:00Z'
+  mode: baseline
+  evaluation_policy:
+    admitted_evaluators: [osis.ext.spatial.v0, osis.ext.statemachine.v1, osis.ext.linear.v1]
+  context: {camera_calibration: CAL-118}
+  trust_registry:
+    authority:
+      urn:ex:assembly-line: [line-eng]
+      urn:ex:safety-functions: [safety-eng]
+      urn:ex:inspection-station: [quality-eng]
+      urn:ex:conveyor: [line-eng]
+      urn:ex:robot-cell: [cell-team]
+      urn:ex:ot-security: [ot-sec]
+      urn:ex:vision-cloud: [vision-team]
+      urn:ex:vision-edge: [vision-team]
+      urn:ex:edge-compute: [infra]
+    domains:
+      urn:ex:safety-functions: ['urn:ex:safety-functions', 'urn:ex:robot-cell']
+  modules:
+  - id: urn:ex:assembly-line
+    revision: 3.0.0
+    kind: process
+    vocabulary: mfg
+    owner: line-eng
+    statements:
+    - id: robot-throughput
+      type: requirement
+      scope: module
+      predicate:
+      - {property: robot.cycle_time, op: lte, value: 40, unit: s}
+    - id: flow-time
+      type: requirement
+      scope: module
+      profile: osis.ext.linear.v1
+      predicate:
+      - {property: line.flow_time, op: lte, value: 61, unit: s}
+      aggregate:
+        rule: series_sum
+        of: ['urn:ex:robot-cell@2.0.0#cell/cycle', 'urn:ex:conveyor@1.0.0#transport/time', 'urn:ex:vision-edge@1.0.0#inference/latency']
+  - id: urn:ex:safety-functions
+    revision: 1.0.0
+    kind: policy
+    vocabulary: mfg
+    owner: safety-eng
+    statements:
+    - id: gate-interlock
+      type: requirement
+      subject: urn:ex:robot-cell
+      scope: module
+      profile: osis.ext.statemachine.v1
+      predicate:
+      - property: robot.behaviour
+        op: interlock
+        value:
+          on_event: gate_open
+          allowed_targets: [safe_stop]
+    - {id: no-certification, type: non_goal, scope: module, text: This module records the interlock commitment; it does not
+        certify functional safety or authorize operation.}
+  - id: urn:ex:robot-cell
+    revision: 2.0.0
+    kind: hardware
+    vocabulary: mfg
+    owner: cell-team
+    interfaces:
+    - id: cell
+      guarantees:
+      - id: behaviour
+        profile: osis.ext.statemachine.v1
+        predicate:
+        - property: robot.behaviour
+          op: implements
+          value:
+            states: [idle, normal_motion, safe_stop]
+            initial: idle
+            transitions:
+            - [idle, start, normal_motion]
+            - [normal_motion, cycle_done, idle]
+            - [idle, gate_open, safe_stop]
+            - [normal_motion, gate_open, safe_stop]
+            - [safe_stop, reset, idle]
+      - id: cycle
+        predicate:
+        - {property: robot.cycle_time, op: eq, value: 40, unit: s}
+      - id: output-interval
+        predicate:
+        - {property: part.arrival_interval, op: eq, value: 40, unit: s}
+  - id: urn:ex:conveyor
+    revision: 1.0.0
+    kind: hardware
+    vocabulary: mfg
+    owner: line-eng
+    interfaces:
+    - id: transport
+      guarantees:
+      - id: time
+        predicate:
+        - {property: conveyor.transport_time, op: eq, value: 20, unit: s}
+  - id: urn:ex:ot-security
+    revision: 1.0.0
+    kind: policy
+    owner: ot-sec
+    interfaces:
+    - id: zone
+      guarantees:
+      - id: egress
+        predicate:
+        - {property: 'sec:network.ot_zone_egress', op: eq, value: deny}
+  - id: urn:ex:vision-cloud
+    revision: 1.0.0
+    kind: software
+    owner: vision-team
+    interfaces:
+    - id: inference
+      assumes:
+      - id: egress
+        predicate:
+        - {property: 'sec:network.ot_zone_egress', op: eq, value: allow}
+      guarantees:
+      - id: latency
+        when: [egress]
+        predicate:
+        - {property: 'mfg:inspection.latency', op: lte, value: 0.4, unit: s}
+  - id: urn:ex:vision-edge
+    revision: 1.0.0
+    kind: software
+    owner: vision-team
+    interfaces:
+    - id: inference
+      assumes:
+      - id: gpu
+        predicate:
+        - {property: 'infra:compute.edge_gpu_memory', op: gte, value: 8, unit: GiB}
+      guarantees:
+      - id: latency
+        when: [gpu]
+        predicate:
+        - {property: 'mfg:inspection.latency', op: gte, value: 1.8, unit: s}
+        - {property: 'mfg:inspection.latency', op: lte, value: 2.6, unit: s}
+  - id: urn:ex:edge-compute
+    revision: 1.0.0
+    kind: hardware
+    owner: infra
+    interfaces:
+    - id: node
+      guarantees:
+      - id: gpu
+        predicate:
+        - {property: 'infra:compute.edge_gpu_memory', op: eq, value: 16, unit: GiB}
+  acceptance:
+  - {module: 'urn:ex:assembly-line@3.0.0', by: line-eng}
+  - {module: 'urn:ex:safety-functions@1.0.0', by: safety-eng}
+  - {module: 'urn:ex:conveyor@1.0.0', by: line-eng}
+  - {module: 'urn:ex:robot-cell@2.0.0', by: cell-team}
+  - {module: 'urn:ex:ot-security@1.0.0', by: ot-sec}
+  - {module: 'urn:ex:vision-cloud@1.0.0', by: vision-team}
+  - {module: 'urn:ex:vision-edge@1.0.0', by: vision-team}
+  - {module: 'urn:ex:edge-compute@1.0.0', by: infra}
+  bindings:
+  - {consumer: 'urn:ex:assembly-line@3.0.0#robot-throughput', provider: 'urn:ex:robot-cell@2.0.0#cell/cycle', mode: must_entail}
+  - {consumer: 'urn:ex:safety-functions@1.0.0#gate-interlock', provider: 'urn:ex:robot-cell@2.0.0#cell/behaviour', mode: must_entail}
+  - {consumer: 'urn:ex:vision-cloud@1.0.0#inference/egress', provider: 'urn:ex:ot-security@1.0.0#zone/egress', mode: must_entail}
+  - {consumer: 'urn:ex:vision-edge@1.0.0#inference/gpu', provider: 'urn:ex:edge-compute@1.0.0#node/gpu', mode: must_entail}
+  evidence: []
+expect:
+  relied_on_by:
+  - {provider: 'urn:ex:vision-edge@1.0.0#inference/latency', relied_on_by: 'urn:ex:assembly-line@3.0.0#flow-time', note: aggregated
+      by series_sum; changing this guarantee changes the aggregate}
+  shared_properties:
+  - ref: urn:ex:vision-cloud@1.0.0#inference/latency
+    properties: ['mfg:inspection.latency']
+    authority: [vision-team]
+    governing_for_task: false

@@ -1,0 +1,50 @@
+id: T05
+title: A guarantee that depends on an admissible external condition yields CONDITIONAL
+covers: [COMP-35]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      'urn:ex:app': [team-app]
+      'urn:ex:svc': [team-svc]
+  modules:
+  - id: 'urn:ex:app'
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      scope: module
+      predicate:
+      - {property: svc.latency.max, op: lte, value: 50, unit: ms}
+  - id: 'urn:ex:svc'
+    revision: 2.0.0
+    owner: team-svc
+    interfaces:
+    - id: api
+      assumes:
+      - id: load
+        external: true
+        predicate:
+        - {property: workload.rps, op: lte, value: 1000}
+      guarantees:
+      - id: latency
+        when: [load]
+        predicate:
+        - {property: svc.latency.max, op: lte, value: 20, unit: ms}
+  acceptance:
+  - module: 'urn:ex:app@1.0.0'
+    by: team-app
+  - module: 'urn:ex:svc@2.0.0'
+    by: team-svc
+  bindings:
+  - consumer: 'urn:ex:app@1.0.0#latency'
+    provider: 'urn:ex:svc@2.0.0#api/latency'
+    mode: must_entail
+expect:
+  scoped_aggregate: CONDITIONAL
+  findings:
+    'urn:ex:app@1.0.0#latency':
+      status: CONDITIONAL
+      conditions:
+      - 'urn:ex:svc@2.0.0#api/load'

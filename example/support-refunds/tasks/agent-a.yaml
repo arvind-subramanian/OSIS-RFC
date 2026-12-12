@@ -1,0 +1,4 @@
+# Task for agent A, in a fresh session.
+id: TASK-A
+description: Move the support agent to model Y and raise its autonomous refund limit to $500
+subjects: ['urn:ex:support-agent']

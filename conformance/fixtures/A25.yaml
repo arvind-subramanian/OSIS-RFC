@@ -1,0 +1,46 @@
+id: A25
+title: Authority claimed inside a module does not establish acceptance; only the independent trust registry does
+covers: [FND-23, FND-15]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app: [team-app]
+      urn:ex:svc: [team-svc]
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      force: mandatory
+      scope: module
+      predicate:
+      - {property: svc.latency.max, op: lte, value: 50, unit: ms}
+    approvers: [mallory]
+  - id: urn:ex:svc
+    revision: 2.0.0
+    owner: team-svc
+    interfaces:
+    - id: api
+      guarantees:
+      - id: latency
+        predicate:
+        - {property: svc.latency.max, op: lte, value: 20, unit: ms}
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    statements: ['*']
+    by: mallory
+  - module: urn:ex:svc@2.0.0
+    statements: ['*']
+    by: team-svc
+  bindings:
+  - {consumer: 'urn:ex:app@1.0.0#latency', provider: 'urn:ex:svc@2.0.0#api/latency', mode: must_entail}
+expect:
+  pending: ['urn:ex:app@1.0.0#latency']
+  scoped_aggregate: NO_APPLICABLE_OBLIGATIONS
+  governance:
+    rejected_acceptance_records:
+    - {module: 'urn:ex:app@1.0.0', by: mallory, reason: no_authority}
+  limitations: ['urn:ex:app: authority claimed in content but not established by the trust registry: mallory (FND-23)']

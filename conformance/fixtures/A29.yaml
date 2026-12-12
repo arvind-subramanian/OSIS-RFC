@@ -1,0 +1,58 @@
+id: A29
+title: An agent may accept within authority independently delegated to it, and only
+  within it
+covers:
+- FND-18
+- FND-15
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:parsers:
+      - team-dp
+      - eng-a
+      - reviewer-b
+    delegations:
+      urn:ex:parsers:
+        reference_repair:
+        - maint-bot
+  modules:
+  - id: urn:ex:parsers
+    revision: 3.9.0
+    owner: team-dp
+    statements:
+    - id: memory
+      type: constraint
+      scope: module
+      predicate:
+      - property: parsers.memory
+        op: lte
+        value: 1.5
+        unit: GiB
+  acceptance:
+  - module: urn:ex:parsers@3.9.0
+    by: team-dp
+  changesets:
+  - id: CS-51
+    target: urn:ex:parsers@3.9.0
+    summary: Repair moved ADR reference
+    delegated_authority: reference_repair
+    authored_by:
+    - recon-agent-1
+    - sre-lead
+    accepted_by:
+    - maint-bot
+  - id: CS-52
+    target: urn:ex:parsers@3.9.0
+    summary: Raise parser memory to 3 GiB
+    delegated_authority: allocation_change
+    authored_by:
+    - recon-agent-1
+    - sre-lead
+    accepted_by:
+    - maint-bot
+expect:
+  governance:
+    changesets:
+      CS-51: authorized_unbound
+      CS-52: 'rejected: no_authority'

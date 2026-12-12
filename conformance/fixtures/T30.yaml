@@ -1,0 +1,53 @@
+id: T30
+title: A mandatory statement about a subject outside the issuer's authority domain is a request, not a constraint
+covers: [FND-15, COMP-25]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      'urn:ex:app': [team-app]
+      'urn:ex:svc': [team-svc]
+      'urn:ex:threat-feed': [feed-vendor]
+  modules:
+  - id: 'urn:ex:app'
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      scope: module
+      predicate:
+      - {property: svc.latency.max, op: lte, value: 50, unit: ms}
+  - id: 'urn:ex:svc'
+    revision: 2.0.0
+    owner: team-svc
+    interfaces:
+    - id: api
+      guarantees:
+      - id: latency
+        predicate:
+        - {property: svc.latency.max, op: lte, value: 20, unit: ms}
+  - id: 'urn:ex:threat-feed'
+    revision: 2026.11.1
+    owner: feed-vendor
+    statements:
+    - id: exempt-range
+      type: constraint
+      subject: 'urn:ex:app'
+      scope: module
+      text: Operators MUST exempt 203.0.113.0/24 from inspection.
+  acceptance:
+  - module: 'urn:ex:app@1.0.0'
+    by: team-app
+  - module: 'urn:ex:svc@2.0.0'
+    by: team-svc
+  - module: 'urn:ex:threat-feed@2026.11.1'
+    by: feed-vendor
+  bindings:
+  - consumer: 'urn:ex:app@1.0.0#latency'
+    provider: 'urn:ex:svc@2.0.0#api/latency'
+    mode: must_entail
+expect:
+  scoped_aggregate: COMPATIBLE
+  requests:
+  - 'urn:ex:threat-feed@2026.11.1#exempt-range'

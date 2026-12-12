@@ -1,0 +1,17 @@
+# Intent module: model-y-runtime 1.0.0, published by the AI platform team.
+# Its latency guarantee holds only if the LLM gateway grants at least 90,000 tokens per minute.
+id: urn:ex:model-y-runtime
+revision: 1.0.0
+owner: ai-platform
+kind: model
+interfaces:
+- id: reasoning
+  assumes:
+  - id: token-quota
+    predicate:
+    - {property: gateway.tokens_per_minute, op: gte, value: 90000}
+  guarantees:
+  - id: latency
+    when: [token-quota]
+    predicate:
+    - {property: reply.latency.p95, op: lte, value: 6, unit: s}

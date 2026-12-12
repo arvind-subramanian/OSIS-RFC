@@ -1,0 +1,99 @@
+id: S19
+title: Deleting a binding and adding a waiver are changes that need a reviewer
+covers:
+- COMP-51
+operation: impact
+base:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:svc:
+      - own-svc
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: lat
+      type: requirement
+      scope: module
+      predicate:
+      - property: latency
+        op: lte
+        value: 100
+        unit: ms
+  - id: urn:ex:svc
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: lat
+        predicate:
+        - property: latency
+          op: lte
+          value: 90
+          unit: ms
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:svc@1.0.0
+    by: own-svc
+  bindings:
+  - consumer: urn:ex:app@1.0.0#lat
+    provider: urn:ex:svc@1.0.0#api/lat
+    mode: must_entail
+candidate:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:svc:
+      - own-svc
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: lat
+      type: requirement
+      scope: module
+      predicate:
+      - property: latency
+        op: lte
+        value: 100
+        unit: ms
+  - id: urn:ex:svc
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: lat
+        predicate:
+        - property: latency
+          op: lte
+          value: 90
+          unit: ms
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:svc@1.0.0
+    by: own-svc
+  bindings: []
+  waivers:
+  - obligation: urn:ex:app@1.0.0#lat
+    approved_by: own-app
+    expires: '2030-01-01T00:00:00Z'
+    universal: true
+    rationale: Provider retired
+expect:
+  snapshot_changes:
+    bindings:
+      removed:
+      - urn:ex:app#lat
+    waivers:
+      added_or_changed:
+      - urn:ex:app#lat
+  review_routing:
+  - binding for urn:ex:app#lat removed or changed; review by own-app (consumer) and the provider's authority
+  - waiver added or changed for urn:ex:app#lat; review by own-app; record rationale, scope and expiry

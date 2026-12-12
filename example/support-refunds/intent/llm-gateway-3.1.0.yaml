@@ -1,0 +1,11 @@
+# Intent module: llm-gateway 3.1.0, owned by the platform team. Revision 3.1.0 raises the support tenant's quota to 120,000 tokens per minute (CS-19).
+id: urn:ex:llm-gateway
+revision: 3.1.0
+owner: platform
+kind: software
+interfaces:
+- id: support-tenant
+  guarantees:
+  - id: token-quota
+    predicate:
+    - {property: gateway.tokens_per_minute, op: eq, value: 120000}

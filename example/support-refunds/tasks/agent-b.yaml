@@ -1,0 +1,4 @@
+# Task for agent B, a different agent in a different session. It has no access to agent A's transcript.
+id: TASK-B
+description: Prepare the model Y rollout on the new gateway quota
+subjects: ['urn:ex:support-agent']

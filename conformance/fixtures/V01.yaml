@@ -1,0 +1,41 @@
+id: V01
+title: 'Same name, same unit, different meaning: packet latency does not establish payment latency'
+covers: [COMP-06, EXT-03]
+domain: property identity
+input:
+  evaluation_time: '2026-11-20T09:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:payment-gateway: [pay-arch]
+      urn:ex:network-fabric: [net-eng]
+  modules:
+  - id: urn:ex:payment-gateway
+    revision: 2.0.0
+    kind: software
+    vocabulary: pay
+    owner: pay-arch
+    statements:
+    - id: latency
+      type: requirement
+      scope: module
+      predicate:
+      - {property: latency.max, op: lte, value: 300, unit: ms}
+  - id: urn:ex:network-fabric
+    revision: 7.1.0
+    kind: hardware
+    vocabulary: net
+    owner: net-eng
+    interfaces:
+    - id: fabric
+      guarantees:
+      - id: latency
+        predicate:
+        - {property: latency.max, op: lte, value: 2, unit: ms}
+  acceptance:
+  - {module: 'urn:ex:payment-gateway@2.0.0', by: pay-arch}
+  - {module: 'urn:ex:network-fabric@7.1.0', by: net-eng}
+  bindings:
+  - {consumer: 'urn:ex:payment-gateway@2.0.0#latency', provider: 'urn:ex:network-fabric@7.1.0#fabric/latency', mode: must_entail}
+expect:
+  findings:
+    urn:ex:payment-gateway@2.0.0#latency: {status: UNRESOLVED, reason: semantic_mapping}

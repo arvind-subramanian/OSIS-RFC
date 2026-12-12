@@ -1,0 +1,66 @@
+id: S22
+title: A forbidden state the model does not declare is unresolved, never vacuously avoided
+covers:
+- EXT-11
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:payments:
+      - own-payments
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: nodup
+      type: requirement
+      scope: module
+      predicate:
+      - property: payment
+        op: never_reaches
+        value:
+          states:
+          - double-captured
+      profile: osis.ext.statemachine.v1
+  - id: urn:ex:payments
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: life
+        predicate:
+        - property: payment
+          op: implements
+          value:
+            states:
+            - init
+            - captured
+            - double_captured
+            initial: init
+            transitions:
+            - - init
+              - capture
+              - captured
+            - - captured
+              - retry
+              - double_captured
+        profile: osis.ext.statemachine.v1
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:payments@1.0.0
+    by: own-payments
+  bindings:
+  - consumer: urn:ex:app@1.0.0#nodup
+    provider: urn:ex:payments@1.0.0#api/life
+    mode: must_entail
+  evaluation_policy:
+    admitted_evaluators:
+    - osis.ext.statemachine.v1
+expect:
+  findings:
+    urn:ex:app@1.0.0#nodup:
+      status: UNRESOLVED
+      reason: undeclared_state

@@ -1,0 +1,58 @@
+id: S08
+title: A stage bounding several properties of the same dimension is ambiguous without aggregate.property
+covers:
+- COMP-47
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:cell:
+      - own-cell
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: flow
+      type: requirement
+      scope: module
+      predicate:
+      - property: line.flow
+        op: lte
+        value: 10
+        unit: s
+      profile: osis.ext.linear.v1
+      aggregate:
+        rule: series_sum
+        of:
+        - urn:ex:cell@1.0.0#api/t
+  - id: urn:ex:cell
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: t
+        predicate:
+        - property: cell.cycle
+          op: lte
+          value: 40
+          unit: s
+        - property: cell.warmup
+          op: lte
+          value: 1
+          unit: s
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:cell@1.0.0
+    by: own-cell
+  bindings: []
+  evaluation_policy:
+    admitted_evaluators:
+    - osis.ext.linear.v1
+expect:
+  findings:
+    urn:ex:app@1.0.0#flow:
+      status: UNRESOLVED
+      reason: ambiguous_stage_property

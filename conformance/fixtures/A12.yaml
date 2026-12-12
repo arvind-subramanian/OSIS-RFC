@@ -1,0 +1,67 @@
+id: A12
+title: An agent cannot be the only approver of its own change; a second agent for
+  the same person does not count
+covers:
+- FND-18
+- FND-15
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:parsers:
+      - team-dp
+      - eng-a
+      - reviewer-b
+  modules:
+  - id: urn:ex:parsers
+    revision: 3.9.0
+    owner: team-dp
+    statements:
+    - id: memory
+      type: constraint
+      scope: module
+      predicate:
+      - property: parsers.memory
+        op: lte
+        value: 1.5
+        unit: GiB
+  acceptance:
+  - module: urn:ex:parsers@3.9.0
+    by: team-dp
+  changesets:
+  - id: CS-41
+    target: urn:ex:parsers@3.9.0
+    authored_by:
+    - agent-dp-7
+    - eng-a
+    accepted_by:
+    - eng-a
+  - id: CS-42
+    target: urn:ex:parsers@3.9.0
+    authored_by:
+    - agent-dp-7
+    - eng-a
+    accepted_by:
+    - agent-review-2
+    - eng-a
+  - id: CS-43
+    target: urn:ex:parsers@3.9.0
+    authored_by:
+    - agent-dp-7
+    - eng-a
+    accepted_by:
+    - reviewer-b
+  - id: CS-44
+    target: urn:ex:parsers@3.9.0
+    authored_by:
+    - agent-dp-7
+    - eng-a
+    accepted_by:
+    - qa-lead
+expect:
+  governance:
+    changesets:
+      CS-41: 'rejected: same_root_principal'
+      CS-42: 'rejected: same_root_principal'
+      CS-43: authorized_unbound
+      CS-44: 'rejected: no_authority'

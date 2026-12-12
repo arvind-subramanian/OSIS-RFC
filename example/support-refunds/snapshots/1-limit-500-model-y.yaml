@@ -1,0 +1,29 @@
+# Step 1. The accepted $500 autonomous limit and model Y, composed with the current gateway quota and finance's refund API.
+evaluation_time: '2026-11-02T09:00:00Z'
+mode: baseline
+context: {model: Y}
+evaluation_scope: ['urn:ex:support-agent@2.0.0#response-time', 'urn:ex:support-agent@2.0.0#autonomous-refunds', 'urn:ex:model-y-runtime@1.0.0#reasoning/token-quota']
+acceptance:
+- module: urn:ex:support-agent@2.0.0
+  by: support-product
+  statements: ['*']
+- {module: 'urn:ex:model-y-runtime@1.0.0', by: ai-platform}
+- {module: 'urn:ex:llm-gateway@3.0.0', by: platform}
+- {module: 'urn:ex:payments-refunds@4.0.0', by: finance-controls}
+bindings:
+- {consumer: 'urn:ex:support-agent@2.0.0#response-time', provider: 'urn:ex:model-y-runtime@1.0.0#reasoning/latency', mode: must_entail}
+- {consumer: 'urn:ex:model-y-runtime@1.0.0#reasoning/token-quota', provider: 'urn:ex:llm-gateway@3.0.0#support-tenant/token-quota', mode: must_entail}
+- {consumer: 'urn:ex:support-agent@2.0.0#autonomous-refunds', provider: 'urn:ex:payments-refunds@4.0.0#refund-api/autonomous-limit', mode: must_entail}
+evidence:
+- claim: urn:ex:support-agent@2.0.0#refund-accuracy
+  method: refund-eval-v2
+  estimate: 0.986
+  lower: 0.981
+  upper: 0.990
+  scope: {model: X}
+trust_registry: {file: ../trust.yaml}
+modules:
+- {file: ../intent/support-agent-2.0.0.yaml}
+- {file: ../intent/model-y-runtime.yaml}
+- {file: ../intent/llm-gateway-3.0.0.yaml}
+- {file: ../intent/payments-refunds.yaml}

@@ -1,0 +1,56 @@
+id: A17
+title: An authority named only inside content is not an authority
+covers:
+- FND-23
+- FND-15
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:compute:
+      - own-compute
+      urn:ex:app:
+      - own-app
+  modules:
+  - id: urn:ex:compute
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: mem
+        predicate:
+        - property: accelerator.memory
+          op: eq
+          value: 8
+          unit: GiB
+    owner: intruder
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: need
+      type: requirement
+      scope: module
+      predicate:
+      - property: accelerator.memory
+        op: gte
+        value: 6
+        unit: GiB
+  acceptance:
+  - module: urn:ex:compute@1.0.0
+    by: intruder
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  bindings:
+  - consumer: urn:ex:app@1.0.0#need
+    provider: urn:ex:compute@1.0.0#api/mem
+    mode: must_entail
+expect:
+  governance:
+    rejected_acceptance_records:
+    - module: urn:ex:compute@1.0.0
+      by: intruder
+      reason: no_authority
+  findings:
+    urn:ex:app@1.0.0#need:
+      status: UNRESOLVED
+      reason: provider_not_accepted

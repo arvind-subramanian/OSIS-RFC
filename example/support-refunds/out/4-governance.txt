@@ -1,0 +1,5 @@
+May we ship?    governance
+  CS-17            rejected: same_root_principal
+  CS-18            rejected: no_authority
+  CS-19            reviewed_candidate
+

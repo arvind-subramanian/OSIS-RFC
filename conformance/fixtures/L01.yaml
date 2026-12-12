@@ -1,0 +1,54 @@
+id: L01
+title: The same linear profile that budgets a production line budgets a firewall path (hard-bound variant of OSIS-0900 §7.3)
+covers: [EXT-02, COMP-24]
+domain: cloud security
+input:
+  evaluation_time: '2026-11-20T09:00:00Z'
+  evaluation_policy:
+    admitted_evaluators: [osis.ext.linear.v1]
+  trust_registry:
+    authority:
+      urn:ex:cngfw-dp: [team-dp]
+      urn:ex:slow-path: [team-dp]
+  modules:
+  - id: urn:ex:cngfw-dp
+    revision: 4.0.0
+    owner: team-dp
+    statements:
+    - id: tls-latency
+      type: requirement
+      scope: {features: fw+app-id+tls-inspect}
+      profile: osis.ext.linear.v1
+      predicate:
+      - {property: dp.tls_path_latency, op: lte, value: 12, unit: ms}
+      aggregate:
+        rule: series_sum
+        of: ['urn:ex:slow-path@3.9.0#stages/fast-path', 'urn:ex:slow-path@3.9.0#stages/tls-assist', 'urn:ex:slow-path@3.9.0#stages/decrypt',
+          'urn:ex:slow-path@3.9.0#stages/inspect', 'urn:ex:slow-path@3.9.0#stages/reencrypt']
+  - id: urn:ex:slow-path
+    revision: 3.9.0
+    owner: team-dp
+    interfaces:
+    - id: stages
+      guarantees:
+      - id: fast-path
+        predicate:
+        - {property: stage.fast-path.max, op: lte, value: 1.2, unit: ms}
+      - id: tls-assist
+        predicate:
+        - {property: stage.tls-assist.max, op: lte, value: 1.0, unit: ms}
+      - id: decrypt
+        predicate:
+        - {property: stage.decrypt.max, op: lte, value: 2.5, unit: ms}
+      - id: inspect
+        predicate:
+        - {property: stage.inspect.max, op: lte, value: 4.0, unit: ms}
+      - id: reencrypt
+        predicate:
+        - {property: stage.reencrypt.max, op: lte, value: 2.5, unit: ms}
+  acceptance:
+  - {module: 'urn:ex:cngfw-dp@4.0.0', by: team-dp}
+  - {module: 'urn:ex:slow-path@3.9.0', by: team-dp}
+expect:
+  findings:
+    urn:ex:cngfw-dp@4.0.0#tls-latency: {status: ESTABLISHED}

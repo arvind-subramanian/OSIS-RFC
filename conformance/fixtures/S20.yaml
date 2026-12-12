@@ -1,0 +1,53 @@
+id: S20
+title: A guarantee offered for idle load does not discharge an obligation stated for peak load
+covers:
+- COMP-48
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:svc:
+      - own-svc
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: lat
+      type: requirement
+      scope:
+        workload: peak
+      predicate:
+      - property: latency
+        op: lte
+        value: 50
+        unit: ms
+  - id: urn:ex:svc
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: lat
+        predicate:
+        - property: latency
+          op: lte
+          value: 20
+          unit: ms
+        scope:
+          workload: idle
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:svc@1.0.0
+    by: own-svc
+  bindings:
+  - consumer: urn:ex:app@1.0.0#lat
+    provider: urn:ex:svc@1.0.0#api/lat
+    mode: must_entail
+expect:
+  engineering_status: OPEN
+  findings:
+    urn:ex:app@1.0.0#lat:
+      status: UNRESOLVED
+      reason: scope_mismatch

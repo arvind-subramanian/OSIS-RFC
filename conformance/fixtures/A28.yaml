@@ -1,0 +1,81 @@
+id: A28
+title: Applicable evidence that disagrees is CONFLICTING, not silently SUPPORTED
+covers: [FND-09, COMP-41]
+input:
+  evaluation_time: '2026-11-09T09:00:00Z'
+  context: {model: B, accelerator_memory: 8GiB}
+  evaluation_scope: ['urn:ex:document-processing@2.0.0#latency', 'urn:ex:inference-model-b@1.0.0#inference/memory']
+  trust_registry:
+    authority:
+      urn:ex:document-processing: [product-owner]
+      urn:ex:inference-model-b: [model-team]
+      urn:ex:compute: [infrastructure]
+  modules:
+  - id: urn:ex:document-processing
+    revision: 2.0.0
+    owner: product-owner
+    statements:
+    - id: accuracy
+      type: requirement
+      scope: {workload: benchmark-v3}
+      predicate:
+      - {property: extraction.exact_match, op: gte, value: 0.97}
+      verification: {method: benchmark-v3, statistic: lower_95_confidence_bound, threshold: 0.97}
+      route: evidence
+    - id: latency
+      type: requirement
+      scope: {workload: reference-workload}
+      predicate:
+      - {property: inference.latency.max, op: lte, value: 300, unit: ms}
+    - {id: privacy, type: constraint, scope: module, text: Document content is processed only within the approved private
+        environment.}
+  - id: urn:ex:inference-model-b
+    revision: 1.0.0
+    owner: model-team
+    interfaces:
+    - id: inference
+      assumes:
+      - id: memory
+        predicate:
+        - {property: accelerator.memory, op: gte, value: 6, unit: GiB}
+      guarantees:
+      - id: latency
+        when: [memory]
+        predicate:
+        - {property: inference.latency.max, op: lte, value: 230, unit: ms}
+  - id: urn:ex:compute
+    revision: 3.1.0
+    owner: infrastructure
+    interfaces:
+    - id: dedicated-accelerator
+      guarantees:
+      - id: memory
+        predicate:
+        - {property: accelerator.memory, op: eq, value: 8, unit: GiB}
+  acceptance:
+  - {module: 'urn:ex:document-processing@2.0.0', by: product-owner}
+  - {module: 'urn:ex:inference-model-b@1.0.0', by: model-team}
+  - {module: 'urn:ex:compute@3.1.0', by: infrastructure}
+  bindings:
+  - {consumer: 'urn:ex:document-processing@2.0.0#latency', provider: 'urn:ex:inference-model-b@1.0.0#inference/latency', mode: must_entail}
+  - {consumer: 'urn:ex:inference-model-b@1.0.0#inference/memory', provider: 'urn:ex:compute@3.1.0#dedicated-accelerator/memory',
+    mode: must_entail}
+  evidence:
+  - claim: urn:ex:document-processing@2.0.0#accuracy
+    method: benchmark-v3
+    estimate: 0.974
+    lower: 0.971
+    upper: 0.977
+    scope: &id001 {model: B, accelerator_memory: 8GiB}
+  - claim: urn:ex:document-processing@2.0.0#accuracy
+    method: benchmark-v3
+    estimate: 0.915
+    lower: 0.9
+    upper: 0.93
+    scope: *id001
+    run: rerun-2026-11-08
+expect:
+  obligations:
+    urn:ex:document-processing@2.0.0#accuracy: {route: evidence, outcome: CONFLICTING}
+  assurance:
+    urn:ex:document-processing@2.0.0#accuracy: {status: CONFLICTING}

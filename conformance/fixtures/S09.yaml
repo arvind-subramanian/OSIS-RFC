@@ -1,0 +1,72 @@
+id: S09
+title: Percentile bounds are never summed into an end-to-end bound
+covers:
+- COMP-47
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+      urn:ex:stage-a:
+      - own-stage-a
+      urn:ex:stage-b:
+      - own-stage-b
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: flow
+      type: requirement
+      scope: module
+      predicate:
+      - property: e2e.latency
+        op: lte
+        value: 100
+        unit: ms
+      profile: osis.ext.linear.v1
+      aggregate:
+        rule: series_sum
+        of:
+        - urn:ex:stage-a@1.0.0#api/l
+        - urn:ex:stage-b@1.0.0#api/l
+  - id: urn:ex:stage-a
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: l
+        predicate:
+        - property: latency
+          op: lte
+          value: 40
+          unit: ms
+          statistic: p50
+  - id: urn:ex:stage-b
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: l
+        predicate:
+        - property: latency
+          op: lte
+          value: 40
+          unit: ms
+          statistic: p50
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  - module: urn:ex:stage-a@1.0.0
+    by: own-stage-a
+  - module: urn:ex:stage-b@1.0.0
+    by: own-stage-b
+  bindings: []
+  evaluation_policy:
+    admitted_evaluators:
+    - osis.ext.linear.v1
+expect:
+  findings:
+    urn:ex:app@1.0.0#flow:
+      status: UNRESOLVED
+      reason: statistic_not_summable

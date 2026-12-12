@@ -1,0 +1,59 @@
+id: W3
+title: 'Walkthrough step 3: who may accept the gateway quota change (may we ship: governance only)'
+covers:
+- FND-15
+- FND-18
+input:
+  evaluation_time: '2026-11-08T09:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:llm-gateway:
+      - platform
+      - platform-lead
+  modules:
+  - id: urn:ex:llm-gateway
+    revision: 3.0.0
+    owner: platform
+    kind: software
+    interfaces:
+    - id: support-tenant
+      guarantees:
+      - id: token-quota
+        predicate:
+        - property: gateway.tokens_per_minute
+          op: eq
+          value: 60000
+  acceptance:
+  - module: urn:ex:llm-gateway@3.0.0
+    by: platform
+  changesets:
+  - id: CS-17
+    target: urn:ex:llm-gateway@3.0.0
+    summary: Raise the support tenant's quota to 120,000 tokens per minute
+    authored_by:
+    - dev-agent-3
+    - eng-s
+    accepted_by:
+    - eng-s
+  - id: CS-18
+    target: urn:ex:llm-gateway@3.0.0
+    summary: Raise the support tenant's quota to 120,000 tokens per minute
+    authored_by:
+    - dev-agent-3
+    - eng-s
+    accepted_by:
+    - support-product
+  - id: CS-19
+    target: urn:ex:llm-gateway@3.0.0
+    summary: Raise the support tenant's quota to 120,000 tokens per minute
+    authored_by:
+    - dev-agent-3
+    - eng-s
+    accepted_by:
+    - platform-lead
+expect:
+  governance:
+    changesets:
+      CS-17: 'rejected: same_root_principal'
+      CS-18: 'rejected: no_authority'
+      CS-19: authorized_unbound

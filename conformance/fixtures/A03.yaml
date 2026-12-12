@@ -1,0 +1,57 @@
+id: A03
+title: Changed content under an accepted revision identifier is not the accepted content
+covers:
+- FND-08
+- FND-30
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:compute:
+      - own-compute
+      urn:ex:app:
+      - own-app
+  modules:
+  - id: urn:ex:compute
+    revision: 1.0.0
+    interfaces:
+    - id: api
+      guarantees:
+      - id: mem
+        predicate:
+        - property: accelerator.memory
+          op: eq
+          value: 64
+          unit: GiB
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: need
+      type: requirement
+      scope: module
+      predicate:
+      - property: accelerator.memory
+        op: gte
+        value: 6
+        unit: GiB
+  acceptance:
+  - module: urn:ex:compute@1.0.0
+    by: own-compute
+    reviewed_digest: sha256:b0bb4a7332789d18fe4dc31dc7fc4acf07d44ab74bdc5925826b58372a4f15af
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  bindings:
+  - consumer: urn:ex:app@1.0.0#need
+    provider: urn:ex:compute@1.0.0#api/mem
+    mode: must_entail
+expect:
+  engineering_status: OPEN
+  governance:
+    rejected_acceptance_records:
+    - module: urn:ex:compute@1.0.0
+      by: own-compute
+      reason: content_digest_mismatch
+  findings:
+    urn:ex:app@1.0.0#need:
+      status: UNRESOLVED
+      reason: provider_not_accepted

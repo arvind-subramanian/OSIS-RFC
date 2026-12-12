@@ -1,0 +1,104 @@
+# Extracted from conformance fixture F02: Held-out payments: idempotent retries remove the duplicate path; conservation still needs a profile nobody has written
+evaluation_time: '2026-11-20T09:00:00Z'
+evaluation_policy:
+  admitted_evaluators: [osis.ext.spatial.v0, osis.ext.statemachine.v1, osis.ext.linear.v1]
+vocabularies:
+- id: pay
+  version: 0.1.0
+  standard_refs: [ISO 20022]
+  properties:
+  - {id: payment.lifecycle}
+  - {id: payment.settlement_time, unit: s}
+  - {id: ledger.postings_balance}
+  - {id: stage.authorization_time, unit: s}
+  - {id: stage.clearing_time, unit: s}
+  - {id: stage.settlement_batch_time, unit: s}
+trust_registry:
+  authority:
+    urn:ex:ledger-controls: [finance-controls]
+    urn:ex:payment-service: [payments-team]
+    urn:ex:clearing: [clearing-ops]
+  domains:
+    urn:ex:ledger-controls: ['urn:ex:ledger-controls', 'urn:ex:payment-service']
+modules:
+- id: urn:ex:ledger-controls
+  revision: 1.0.0
+  kind: policy
+  vocabulary: pay
+  owner: finance-controls
+  statements:
+  - id: no-duplicate-effect
+    type: requirement
+    subject: urn:ex:payment-service
+    scope: module
+    profile: osis.ext.statemachine.v1
+    predicate:
+    - property: payment.lifecycle
+      op: never_reaches
+      value:
+        states: [double_captured]
+  - id: balanced-postings
+    type: invariant
+    scope: module
+    profile: osis.ext.conservation.v0
+    predicate:
+    - property: ledger.postings_balance
+      op: sum_zero_per
+      value: {group_by: transaction_id, over: postings}
+  - id: settlement-deadline
+    type: requirement
+    scope: module
+    profile: osis.ext.linear.v1
+    predicate:
+    - {property: payment.settlement_time, op: lte, value: 86400, unit: s}
+    aggregate:
+      rule: series_sum
+      of: ['urn:ex:payment-service@1.1.0#api/authorization', 'urn:ex:clearing@5.0.0#batch/clearing', 'urn:ex:clearing@5.0.0#batch/settlement']
+  - {id: audit-records, type: constraint, scope: module, text: Records sufficient to reconstruct every financial effect are
+      retained for the period applicable regulation requires.}
+- id: urn:ex:payment-service
+  revision: 1.1.0
+  kind: software
+  vocabulary: pay
+  owner: payments-team
+  interfaces:
+  - id: api
+    guarantees:
+    - id: lifecycle
+      profile: osis.ext.statemachine.v1
+      predicate:
+      - property: payment.lifecycle
+        op: implements
+        value:
+          states: [initiated, authorized, capture_pending, captured, double_captured, settled]
+          initial: initiated
+          transitions:
+          - [initiated, authorize, authorized]
+          - [authorized, capture, capture_pending]
+          - [capture_pending, ack, captured]
+          - [captured, retry, captured]
+          - [capture_pending, duplicate_ack, capture_pending]
+          - [captured, settle, settled]
+    - id: authorization
+      predicate:
+      - {property: stage.authorization_time, op: lte, value: 2, unit: s}
+- id: urn:ex:clearing
+  revision: 5.0.0
+  kind: organisation
+  vocabulary: pay
+  owner: clearing-ops
+  interfaces:
+  - id: batch
+    guarantees:
+    - id: clearing
+      predicate:
+      - {property: stage.clearing_time, op: lte, value: 14400, unit: s}
+    - id: settlement
+      predicate:
+      - {property: stage.settlement_batch_time, op: lte, value: 64800, unit: s}
+acceptance:
+- {module: 'urn:ex:ledger-controls@1.0.0', by: finance-controls}
+- {module: 'urn:ex:payment-service@1.1.0', by: payments-team}
+- {module: 'urn:ex:clearing@5.0.0', by: clearing-ops}
+bindings:
+- {consumer: 'urn:ex:ledger-controls@1.0.0#no-duplicate-effect', provider: 'urn:ex:payment-service@1.1.0#api/lifecycle', mode: must_entail}

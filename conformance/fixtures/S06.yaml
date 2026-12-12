@@ -1,0 +1,47 @@
+id: S06
+title: A record whose stated result disagrees with its own figures is conflicting
+covers:
+- COMP-45
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app:
+      - own-app
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    statements:
+    - id: claim
+      type: requirement
+      scope: module
+      predicate:
+      - property: accuracy
+        op: gte
+        value: 0.97
+      route: evidence
+      verification:
+        method: m
+        threshold: 0.97
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    by: own-app
+  bindings: []
+  context:
+    m: '1'
+  evidence:
+  - claim: urn:ex:app@1.0.0#claim
+    method: m
+    target: build 412
+    lower: 0.1
+    upper: 0.12
+    result: supports
+    scope:
+      m: '1'
+expect:
+  engineering_status: OPEN
+  assurance:
+    urn:ex:app@1.0.0#claim:
+      status: CONFLICTING
+      notes:
+      - evidence_internally_inconsistent

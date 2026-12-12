@@ -1,0 +1,36 @@
+# Intent module: support-agent 2.1.0, owned by support product.
+# Revision 2.1.0 keeps finance's $100 autonomous limit; larger refunds go to a person with an approval request.
+# response-time is a contract term; refund-accuracy is decided by evidence; ai-disclosure needs a qualified review.
+id: urn:ex:support-agent
+revision: 2.1.0
+owner: support-product
+kind: software
+statements:
+- id: autonomous-refunds
+  type: requirement
+  scope: {channel: chat}
+  predicate:
+  - {property: refund.autonomous_limit_usd, op: lte, value: 100}
+  rationale: Finance-controls did not amend its $100 limit. Refunds above it are routed to a person with an approval request.
+  refs: [docs/adr/0012-autonomous-refunds.md]
+- id: response-time
+  type: requirement
+  scope: {channel: chat}
+  predicate:
+  - {property: reply.latency.p95, op: lte, value: 8, unit: s}
+- id: refund-accuracy
+  type: requirement
+  scope: {eval: refund-eval-v2}
+  predicate:
+  - {property: refund.decision_accuracy, op: gte, value: 0.98}
+  verification: {method: refund-eval-v2, statistic: lower_95_confidence_bound, threshold: 0.98}
+  route: evidence
+  refs: [evals/refund-eval-v2.md]
+- id: ai-disclosure
+  type: constraint
+  scope: module
+  text: Customers are told when a refund decision was made by an AI agent, and how to reach a person.
+- id: no-account-changes
+  type: non_goal
+  scope: module
+  text: The agent does not change payment methods, account ownership or order contents.

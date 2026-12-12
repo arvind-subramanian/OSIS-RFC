@@ -1,0 +1,39 @@
+id: T49
+title: A binding whose provider end is an assumption, not a guarantee, is invalid input
+covers: [COMP-37]
+input:
+  evaluation_time: '2026-11-01T00:00:00Z'
+  trust_registry:
+    authority:
+      urn:ex:app: [team-app]
+      urn:ex:svc: [team-svc]
+  modules:
+  - id: urn:ex:app
+    revision: 1.0.0
+    owner: team-app
+    statements:
+    - id: latency
+      type: requirement
+      force: mandatory
+      scope: module
+      predicate:
+      - {property: svc.latency.max, op: lte, value: 50, unit: ms}
+  - id: urn:ex:svc
+    revision: 2.0.0
+    owner: team-svc
+    interfaces:
+    - id: api
+      assumes:
+      - id: latency
+        predicate:
+        - {property: svc.latency.max, op: lte, value: 20, unit: ms}
+  acceptance:
+  - module: urn:ex:app@1.0.0
+    statements: ['*']
+    by: team-app
+  - module: urn:ex:svc@2.0.0
+    statements: ['*']
+    by: team-svc
+  bindings:
+  - {consumer: 'urn:ex:app@1.0.0#latency', provider: 'urn:ex:svc@2.0.0#api/latency', mode: must_entail}
+expect: {status: INVALID_INPUT, error_contains: not a guarantee}

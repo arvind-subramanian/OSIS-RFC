@@ -1,0 +1,13 @@
+# Illustrative vocabulary. Not a standard; see standard_refs for the standards it would map to.
+id: sec
+version: 0.1.0
+description: Illustrative security vocabulary
+standard_refs:
+- IEC 62443 (zones and conduits)
+- OSCAL
+properties:
+- id: network.ot_zone_egress
+  value_domain:
+  - allow
+  - deny
+  meaning: whether traffic may leave the OT zone
