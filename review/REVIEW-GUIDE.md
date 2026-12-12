@@ -2,7 +2,7 @@
 
 *Release 1.0.0-draft.1. Informative. If you have been asked to review OSIS, start here.*
 
-**Where to send findings:** [Editor: add the issue tracker URL and a contact address before publishing]. Security-relevant findings go to [SECURITY.md](../SECURITY.md) first.
+**Where to send findings:** [GitHub Issues](https://github.com/arvind-subramanian/OSIS-RFC/issues). Security-relevant findings go to [SECURITY.md](../SECURITY.md) first.
 
 OSIS is about 78,000 words across 30 documents. Please do not read it all. This guide gives each kind of reviewer a path of about thirty minutes, the risk we think you are right to worry about, what this release can actually show you, and the questions where your answer would change the specification most.
 

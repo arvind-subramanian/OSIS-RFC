@@ -1,6 +1,6 @@
 # Contributing to OSIS
 
-**Where to send findings:** [Editor: add the issue tracker URL and a contact address before publishing]
+**Where to send findings:** [GitHub Issues](https://github.com/arvind-subramanian/OSIS-RFC/issues). TODO(editor): contact email.
 
 OSIS is a draft. The most useful contribution is evidence that it is wrong, unclear or unnecessary. Agreement is welcome, but a reproducible disagreement moves the specification further.
 
@@ -22,6 +22,7 @@ Security-relevant findings, such as a way for content or an agent to gain author
 A fixture is a YAML file in `conformance/fixtures/` with an `id`, a `title`, the requirements it `covers`, an `input` snapshot (or `base` and `candidate` for impact, or `input` and `task` for projection) and an `expect` block. Only the keys you list in `expect` are checked. See `S01.yaml` for a small example and `conformance/README.md` for the runner.
 
 ```sh
+# Requires Python 3.12 or newer
 pip install -r conformance/requirements.txt
 python conformance/osis_check.py conformance/fixtures/YOUR.yaml -v
 ```

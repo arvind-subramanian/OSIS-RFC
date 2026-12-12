@@ -1,6 +1,6 @@
 # Reporting security-relevant findings
 
-**Private contact:** [Editor: add a private contact address before publishing]
+**Private contact:** Report privately through GitHub: Security tab → Report a vulnerability ([https://github.com/arvind-subramanian/OSIS-RFC/security/advisories/new](https://github.com/arvind-subramanian/OSIS-RFC/security/advisories/new)). Do not open a public issue.
 
 OSIS is a specification with a reference checker, not a deployed service. Its security properties are still claims about what a conforming implementation must do. A finding that breaks one of those claims matters even if no production system uses OSIS yet, because implementers will copy the reference behaviour.
 
