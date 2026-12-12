@@ -14,8 +14,13 @@ These let CI fail a pull request on CONFLICT or INVALID_INPUT without parsing th
 """
 from __future__ import annotations
 
-import json
 import sys
+if sys.version_info < (3, 12):
+    sys.stderr.write("OSIS tools require Python 3.12 or newer\n")
+    raise SystemExit(1)
+
+
+import json
 from pathlib import Path
 
 import yaml

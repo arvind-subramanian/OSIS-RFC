@@ -2,10 +2,15 @@
 Trusted local operator only. No authentication, execution or acceptance endpoint.
 """
 from __future__ import annotations
+
+import sys
+if sys.version_info < (3, 12):
+    sys.stderr.write("OSIS tools require Python 3.12 or newer\n")
+    raise SystemExit(1)
+
 import hashlib
 import json
 from pathlib import Path
-import sys
 import jsonschema
 import yaml
 from osis import engine, load_snapshot

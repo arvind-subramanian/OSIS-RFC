@@ -3,27 +3,27 @@ on: [push, pull_request]
 jobs:
   check:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.12', '3.13']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
-      - run: pip install -r conformance/requirements.txt
-      - name: Conformance fixtures
-        run: python conformance/osis_check.py
-      - name: First-steps example reports its conflict (exit code 2)
-        run: |
-          set +e
-          python tools/osis.py compose example/first-steps/snapshot.yaml
-          test $? -eq 2
-      - name: Vertical-slice demo
-        run: bash example/support-refunds/demo.sh
-      - name: Cross-domain demo
-        run: bash example/cross-domain/demo.sh
-      - name: Integrity regressions
-        run: python conformance/test_integrity.py
-      - name: Robustness checks
-        run: python conformance/robustness.py
+        with:
+          python-version: ${{ matrix.python-version }}
       - uses: actions/setup-node@v4
-        with: {node-version: "22"}
-      - name: Collaborative engineering smoke test
-        run: python example/collaborative-engineering/demo.py
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: pip install -r conformance/requirements.txt
+      - name: make check
+        run: make check
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t osis:1.0.0-draft.1 .
+      - name: Run checks in image
+        run: docker run --rm osis:1.0.0-draft.1

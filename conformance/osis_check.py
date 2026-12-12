@@ -15,11 +15,16 @@ the RFC is normative and the disagreement is a bug.
 """
 from __future__ import annotations
 
+import sys
+if sys.version_info < (3, 12):
+    sys.stderr.write("OSIS tools require Python 3.12 or newer\n")
+    raise SystemExit(1)
+
+
 import hashlib
 import json
 import random
 import re
-import sys
 from datetime import datetime, timezone
 from fractions import Fraction
 from pathlib import Path
