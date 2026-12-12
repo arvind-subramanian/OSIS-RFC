@@ -1,142 +1,153 @@
 # Open System Intent Specification (OSIS)
 
-**Release 1.0.0-draft.1 (1.0 Draft): Request for Comments**
+**Git records what changed. OSIS records what must stay true.**
 
-> System understanding should accumulate as a system is engineered, instead of repeatedly disappearing into individual human or agent sessions, handoffs, prompts and implementation artefacts.
->
-> OSIS is an open draft specification for **System Intent**: the persistent engineering representation of what a system is intended to achieve, how its parts are expected to cooperate, what commitments govern its design, and how those commitments may evolve. It is designed so that people, agents and independently built tools can share that understanding without losing its meaning, scope or authority, whether the system is a firewall, a flood model, a production line or a payment flow.
+Release `1.0.0-draft.1` · Request for Comments · not yet Candidate or Stable
 
-## Reviewing this release
+[![CI](https://github.com/arvind-subramanian/OSIS-RFC/actions/workflows/osis.yml/badge.svg)](https://github.com/arvind-subramanian/OSIS-RFC/actions/workflows/osis.yml)
+![spec: CC BY 4.0](https://img.shields.io/badge/spec-CC%20BY%204.0-lightgrey)
+![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue)
 
-OSIS 1.0 Draft is published for external technical review. **[REVIEW-GUIDE](review/REVIEW-GUIDE.md)** gives each kind of reviewer a thirty-minute path, the risk we think you are right to worry about, what this release can actually show you, and the questions where your answer matters most. It also lists the weaknesses we already know about.
+[Website](https://open-system-intent-specification.fragrant-night-b3e2.workers.dev/) · [Specification](specification/) · [Try it in the browser](https://open-system-intent-specification.fragrant-night-b3e2.workers.dev/docs/examples/first-steps/) · [Review guide](review/REVIEW-GUIDE.md) · [Changelog](CHANGELOG.md)
 
-| You are | What you may get | The question we most want you to press |
-| --- | --- | --- |
-| Formal methods researcher | Contracts a machine can check, with explicit unknowns | Does ESTABLISHED ever mean less than it says? |
-| Security or safety reviewer | A trail of who accepted, waived and relied on what | Can an agent widen its own authority, or hide a relaxed rule? |
-| Independent implementer | A small core with executable fixtures | Can verdicts be reproduced from the text alone? |
-| AI evaluation expert | A falsifiable engineering hypothesis | Could the planned study detect an effect, and attribute it? |
-| Senior software architect | Commitments that survive team and agent handoffs | Does it save more than it costs to keep true? |
-| Systems engineering expert | Composable commitments across disciplines | What does it add to SysML v2 and contract tools? |
-| Agent framework builder | Persistent, scoped task context and findings | Is the adapter cheap, and is a wrong status ever confident? |
-| Agent standards leader | Engineering knowledge that crosses vendors | Is it premature, and is the scope too wide? |
-| Domain engineer outside software | Your commitments respected by other disciplines | Can you write and read it without the author's help? |
+## What OSIS is
 
-**Where to send findings:** [Editor: add the issue tracker URL and a contact address before publishing]. The best finding is a fixture that fails ([CONTRIBUTING](CONTRIBUTING.md)). Security-relevant findings go to [SECURITY](SECURITY.md) first.
+OSIS is an open draft specification for **System Intent**: the persistent engineering representation of what a system is intended to achieve, how its parts are expected to cooperate, what commitments govern its design, and how those commitments may evolve. It is designed so that people, agents and independently built tools can share that understanding without losing its meaning, scope or authority. With it, people and AI agents can see what a change would break, and who must approve it, before any code is written.
 
-**Reviewed before publication.** An adversarial review of a pre-release engine found nineteen inputs on which it reported success, or stayed silent, where the specification did not allow it. Examples: evidence judged the wrong way round for upper limits, and an agent accepting a change it had co-authored. All nineteen are fixed, and each is pinned by a fixture ([conformance/README](conformance/README.md)). [INTEROPERABILITY-REPORT](review/INTEROPERABILITY-REPORT.md) records what was run and what is still missing.
+The package in this repository is the draft text, a JSON Schema binding, a reference engine with 104 conformance fixtures, and runnable examples. No part is yet Candidate or Stable ([GOVERNANCE.md](GOVERNANCE.md) §2). Case studies cover cloud security, geospatial modelling, manufacturing, a cross-domain line and a held-out payments assessment. Start with [guides/OVERVIEW.md](guides/OVERVIEW.md) for the ideas, or [guides/ONBOARDING.md](guides/ONBOARDING.md) for a short reading order. For how OSIS relates to contracts, ADRs and agent context files, see [guides/ARCHITECTURAL-POSITIONING.md](guides/ARCHITECTURAL-POSITIONING.md) and [guides/FAQ.md](guides/FAQ.md).
 
-## See it work in two minutes
+## See a conflict before code
+
+From `example/first-steps/snapshot.yaml` (assumption, guarantee, binding):
+
+```yaml
+# Model offers latency only if gateway tokens ≥ 90,000
+assumes:
+- id: token-quota
+  predicate:
+  - {property: gateway.tokens_per_minute, op: gte, value: 90000}
+guarantees:
+- id: latency
+  when: [token-quota]
+  predicate:
+  - {property: reply.latency.p95, op: lte, value: 6, unit: s}
+# Platform commits exactly 60,000
+- id: token-quota
+  predicate:
+  - {property: gateway.tokens_per_minute, op: eq, value: 60000}
+```
+
+```text
+$ python3 tools/osis.py compose example/first-steps/snapshot.yaml
+OSIS compose   snapshot sha256:ab0deece4f4a07cf5392a17d741110f068e67b99c9361252cc68da788ca91a58   mode baseline   at 2026-11-02T09:00:00+00:00
+
+Does it fit?    contract route    scoped INCOMPATIBLE   system INCOMPATIBLE
+  CONFLICT         model-y-runtime@1.0.0#reasoning/token-quota          inconsistent_with_required_environment
+  NOT_ESTABLISHED  support-agent@2.0.0#response-time                    assumption_contradicted
+
+May we ship?    governance
+
+Engineering status: CONFLICT
+  open: model-y-runtime@1.0.0#reasoning/token-quota
+  open: support-agent@2.0.0#response-time
+```
+
+Exit code `2` is expected: the snapshot reports a conflict on purpose. The same example runs in the browser on the [website](https://open-system-intent-specification.fragrant-night-b3e2.workers.dev/docs/examples/first-steps/).
+
+## Run it in two minutes
+
+Requirements: **Python 3.12+** (3.11 and older fail to parse the tools; nested same-quote f-strings need PEP 701). Node.js 18+ is needed only for `example/collaborative-engineering/demo.py`.
+
+```bash
+make setup    # pip install -r conformance/requirements.txt
+make check    # fixtures, demos, link and index checks
+```
+
+The same steps without Make:
 
 ```bash
 pip install -r conformance/requirements.txt
-python tools/osis.py compose example/first-steps/snapshot.yaml   # the smallest example: three teams, one conflict
-bash example/support-refunds/demo.sh         # one change to a live AI agent, two agents, end to end
-bash example/cross-domain/demo.sh            # one core, four engineering domains
-python example/collaborative-engineering/demo.py  # Node.js required: real file finding, portable handoff
+python3 conformance/osis_check.py
+python3 conformance/test_integrity.py
+python3 conformance/robustness.py
+bash example/support-refunds/demo.sh
+bash example/cross-domain/demo.sh
+python3 example/collaborative-engineering/demo.py   # needs Node.js
+python3 tools/osis.py compose example/first-steps/snapshot.yaml   # expect exit 2
+python3 scripts/check_links.py
+python3 scripts/requirements_index.py --check
 ```
 
-**The two-agent loop** (an AI support agent that issues refunds):
+`make check` also runs the link checker and fails if `specification/REQUIREMENTS-INDEX.md` is stale relative to the RFC tables and fixtures. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a fixture or a finding.
 
-| Step | What happens |
+### With Docker
+
+Docker is optional. The plain Python commands above stay the primary path.
+
+```bash
+docker build -t osis:1.0.0-draft.1 .
+docker run --rm osis:1.0.0-draft.1
+docker run --rm osis:1.0.0-draft.1 python tools/osis.py compose example/first-steps/snapshot.yaml
+# Edit and re-run with your working tree mounted (Unix):
+docker run --rm -v "$PWD":/osis -u "$(id -u):$(id -g)" osis:1.0.0-draft.1 \
+  python tools/osis.py compose example/first-steps/snapshot.yaml
+```
+
+PowerShell (no `-u`):
+
+```powershell
+docker run --rm -v "${PWD}:/osis" osis:1.0.0-draft.1 python tools/osis.py compose example/first-steps/snapshot.yaml
+```
+
+Or `make docker-build` and `make docker-check`.
+
+## Repository map
+
+| Path | Contents |
 | --- | --- |
-| 1 | Support product wants its live agent to refund up to $500 on its own and to move to model Y. Finance's refund API allows $100, and model Y needs 90,000 gateway tokens per minute against an accepted 60,000. The result is **CONFLICT, before any code is written**. |
-| 2 | Agent A gets a task projection: the governing commitments, its dependencies and their assumptions, and the current evaluation. It is complete and grants no permissions. |
-| 3 | Agent A records a finding and drafts a quota change. The change is rejected when the engineer it acts for approves it, and when support product does. The platform lead receives `reviewed_candidate` for the exact candidate digest; publication is separate. |
-| 4 | An impact report routes the quota change to platform and the model's owners, and support product's decision to keep the $100 limit to support product. |
-| 5 | Re-evaluated, the contracts fit, refund accuracy is supported by an evaluation on model Y, and AI disclosure awaits review. |
-| 6 | Agent B, in a new session, starts from agent A's finding, not from its transcript. |
+| [`specification/`](specification/) | Normative RFCs, case studies, [requirements index](specification/REQUIREMENTS-INDEX.md) |
+| [`guides/`](guides/) | Overview, onboarding, FAQ, adoption and framing |
+| [`review/`](review/) | Review guide, evaluation protocol, interoperability and implementations |
+| [`schema/`](schema/) | JSON Schema for interchange (`osis-core-v0`, `osis-exchange-v0`) |
+| [`extensions/`](extensions/) | Extension manifests and vocabularies |
+| [`conformance/`](conformance/) | 104 fixtures, reference engine, evaluators, integrity and robustness checks |
+| [`tools/`](tools/) | CLI (`osis.py`, `osis_exchange.py`) |
+| [`example/`](example/) | First-steps, support-refunds, cross-domain and collaborative demos |
+| [`scripts/`](scripts/) | Link check and requirements index generators |
 
-**The same core in four domains** (cross-domain demo):
+Indexes: [specification/README.md](specification/README.md), [guides/README.md](guides/README.md), [review/README.md](review/README.md).
 
-| Domain | A locally reasonable change | What OSIS reports |
-| --- | --- | --- |
-| Geospatial ([OSIS-0901](specification/OSIS-0901.md)) | Swap in a four-times-finer terrain model | Datum CONFLICT; coverage UNRESOLVED because the coordinate systems differ and nothing reprojects silently; "resolution" refused as accuracy; the validating simulation no longer applies |
-| Manufacturing ([OSIS-0902](specification/OSIS-0902.md)) | Add a high-speed robot mode | A state-machine counterexample to the gate interlock; the downstream station's arrival assumption contradicted; the line budget not established, with the cause named |
-| Cross-domain ([OSIS-0903](specification/OSIS-0903.md)) | Move inspection to the cloud, then to the edge | Cloud: the OT security zone forbids it. Edge: secure and resourced, but even its fastest declared latency breaks the line budget. |
-| Payments, held out ([OSIS-0904](specification/OSIS-0904.md)) | A retry path for resilience | A reachable double capture; ledger conservation UNRESOLVED because no evaluator for it exists, which is recorded as a gap rather than hidden |
+## Documents worth opening first
 
-## Start here
+| If you want… | Open |
+| --- | --- |
+| The idea in a few pages | [guides/OVERVIEW.md](guides/OVERVIEW.md) |
+| A reading order | [guides/ONBOARDING.md](guides/ONBOARDING.md) |
+| Requirement identifiers | [specification/README.md](specification/README.md) and [REQUIREMENTS-INDEX.md](specification/REQUIREMENTS-INDEX.md) |
+| A thirty-minute review path | [review/REVIEW-GUIDE.md](review/REVIEW-GUIDE.md) |
+| How to propose a fixture | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
-| You are | Read | Time |
-| --- | --- | --- |
-| An engineering leader | [OVERVIEW](guides/OVERVIEW.md); executive summary of [OSIS-0900](specification/OSIS-0900.md) | 25 minutes |
-| A reviewer | [REVIEW-GUIDE](review/REVIEW-GUIDE.md), then the path for your row | 30 minutes |
-| A sceptic | [FAQ](guides/FAQ.md) questions 1, 7, 17, 19, 23 and 24; [EVALUATION-PROTOCOL](review/EVALUATION-PROTOCOL.md); [OSIS-0904](specification/OSIS-0904.md) §1 | 25 minutes |
-| A domain engineer outside software | [ONBOARDING](guides/ONBOARDING.md); the case study nearest your field; [OSIS-0006](specification/OSIS-0006.md) | 1 hour |
-| An architect or senior engineer | OVERVIEW; the demos; [OSIS-0001](specification/OSIS-0001.md) §§1–6; [OSIS-0002](specification/OSIS-0002.md) §§2–8, 11, 17; [OSIS-0003](specification/OSIS-0003.md) | 2–3 hours |
-| An implementer | [OSIS-0200](specification/OSIS-0200.md) and the schema; [OSIS-0006](specification/OSIS-0006.md) and `extensions/`; [conformance/](conformance/README.md); OSIS-0001–0003 | |
+## Status and limits
 
-## What is in this release
+What this release does **not** claim (see [INTEROPERABILITY-REPORT](review/INTEROPERABILITY-REPORT.md)):
 
-| Document | Question it answers | Status |
-| --- | --- | --- |
-| [REVIEW-GUIDE](review/REVIEW-GUIDE.md) | What should I, as a reviewer, read and try to break? | Informative |
-| [OVERVIEW](guides/OVERVIEW.md) | Why should engineering understanding persist across agents, and what does that take? | Position paper |
-| [FAQ](guides/FAQ.md) | The hard questions | Informative |
-| [OSIS-0001](specification/OSIS-0001.md) | What is System Intent, and which invariants keep it trustworthy when agents read and write it? | Draft core |
-| [OSIS-0002](specification/OSIS-0002.md) | How do independently owned components compose, and how are results reported? | Draft core; L3 Proposed; L4 Experimental |
-| [OSIS-0003](specification/OSIS-0003.md) | What does an agent receive for a task, and how do we know nothing governing was left out? | Draft |
-| [OSIS-0004](specification/OSIS-0004.md) | How does intent stay true as code, equipment, data and evidence change? | Draft subset; lifecycle proposed |
-| [OSIS-0005](specification/OSIS-0005.md) | How do independently proposed changes become accepted revisions? | Proposed outline |
-| [OSIS-0006](specification/OSIS-0006.md) | How do domain meaning and domain reasoning plug in without changing the core or gaining authority? | Draft; Experimental |
-| [OSIS-0010](specification/OSIS-0010.md) | How does this run on Git, CODEOWNERS and CI? | Informative |
-| [OSIS-0200](specification/OSIS-0200.md) | What exactly do tools exchange? | Draft; [schema](schema/osis-core-v0.schema.json) |
-| [OSIS-0900](specification/OSIS-0900.md) | Does it hold up on a multi-plane, multi-team product? | Case study: cloud security |
-| [OSIS-0901](specification/OSIS-0901.md), [0902](specification/OSIS-0902.md), [0903](specification/OSIS-0903.md) | Does it hold up outside software, and across disciplines? | Case studies, executable |
-| [OSIS-0904](specification/OSIS-0904.md) | What did a held-out domain need? | Assessment |
-| [ONBOARDING](guides/ONBOARDING.md) | How does a new discipline start? | Informative |
-| [Walkthrough](guides/EXAMPLE-Support-Refunds.md) and [examples](example/) | One change end to end; four domains | Runnable |
-| [Evaluation protocol](review/EVALUATION-PROTOCOL.md) | How would we know if this is wrong? | For pre-registration |
-| [Implementations](review/IMPLEMENTATIONS.md) | What is implemented, and how to report another implementation | Informative |
-| [ARCHITECTURAL-POSITIONING](guides/ARCHITECTURAL-POSITIONING.md) | Where OSIS sits among MCP, A2A, AGENTS.md, SysML v2, contract tools and agent-memory work | Informative |
-| [ADOPTION-GUIDE](guides/ADOPTION-GUIDE.md), [FRAMEWORK-INTEGRATION](guides/FRAMEWORK-INTEGRATION.md) | How a team or an agent framework would start | Informative |
-| [conformance/](conformance/README.md), [extensions/](extensions/), [tools/](tools/osis.py) | 104 fixtures plus integrity regressions, the reference engine and evaluators, extension manifests and vocabularies, the CLI | Informative |
-| [Governance](GOVERNANCE.md), [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Changelog](CHANGELOG.md) | Licensing, lifecycle, how to contribute and report, release notes | |
+- An implementation independent of the editor
+- Measured product benefit or production deployment evidence
+- Safety, security or financial certification
+- Completeness of every domain profile
+- That natural-language obligations are machine-enforced without review
+- That every tool ecosystem already speaks OSIS
 
-## The engineering loop
+A pre-publication review found nineteen inputs on which a pre-release engine reported success, or silence, that the specification did not allow. Those cases are fixed and pinned by fixtures; see `conformance/README.md`.
 
-**Capture → Compose → Project → Engineer → Reconcile → Evolve.** Each operation is useful alone; together they let what one activity learns become the starting point of the next. OSIS supports systems that do not exist yet, through candidate intent and candidate evaluation, and systems that are evolving, through preservation, reconciliation and governed change.
+## How to give feedback
 
-## Six principles
+- [GitHub Issues](https://github.com/arvind-subramanian/OSIS-RFC/issues) for findings. The best finding is a failing fixture.
+- TODO(editor): enable Discussions if desired, then link them here.
+- Security findings: report privately through GitHub (Security tab → Report a vulnerability). See [SECURITY.md](SECURITY.md). Do not open a public issue for security-relevant findings.
 
-1. **Knowledge becomes intent through acceptance.** Authority comes from an independent trust registry. Agents act only within authority delegated to them, and an agent's best-practice advice is knowledge, not a requirement.
-2. **Intent narrows; it never widens.** Text cannot grant permissions, and neither can an extension.
-3. **Three questions, judged on the right route.** Does it fit (contract)? Does it work (evidence)? May we ship (governance)? Each obligation is judged on the route its owner declared.
-4. **Unknown is an answer, and it is always itemised.** A missing evaluator leaves its obligations unresolved; it never makes a system look correct.
-5. **Compose by contract, not by merge.** One core; domain meaning in vocabularies; domain reasoning in evaluators.
-6. **The change is the unit of work.**
-
-## Implementing it
-
-Conformance is declared by capability (`intent.read`, `intent.govern`, `intent.compose`, `intent.project`, `intent.impact`, `intent.reconcile`) and by the profiles supported. A coding-agent adapter may implement only projection. An evaluator for a new domain is a small module that implements the OSIS-0006 contract; the three reference evaluators are 50 to 100 lines each. CI can call `python tools/osis.py compose <snapshot>`, which exits 2 on CONFLICT and 3 on INVALID_INPUT. See `.github/workflows/osis.yml`.
-
-## What this release does not claim
-
-It does not claim:
-
-- an implementation independent of the editor;
-- that a domain community has reviewed the vocabularies, which are illustrative;
-- an exhaustive report binding (the experimental subset is defined in OSIS-0200 §8);
-- that the scalar fragment is proven sound (a pre-publication review found nineteen unsound results, now fixed; others may exist);
-- proofs for the L3 and L4 profiles;
-- a complete governed evolution implementation (OSIS-0005 is proposed);
-- any measured benefit, live agent integration or independent evaluator;
-- any safety, security or financial certification.
-
-The case studies are hypothetical and their figures are illustrative. No simulation was run, and the evaluators reason only over declared bounds and declared models. The held-out domain was chosen and modelled by the editor, which makes it a weak test (OSIS-0904 §1). The evaluation protocol exists so that the benefit claims can fail.
-
-## How to help
-
-- Send a fixture that fails: a case where OSIS passes what it should not, or blocks what it should allow.
-- Implement the scalar core from the text, without reading the reference engine, and tell us where you had to guess.
-- Capture and project one system you own, in any discipline.
-- Write a vocabulary or an evaluator for your field, and tell us what the contract lacked.
-- Tell us where the authority model does not match how your organisation decides.
-- Run the pilot in EVALUATION-PROTOCOL §12, or tell us why it is the wrong experiment.
+Reviewer paths by role (about thirty minutes each) are in [REVIEW-GUIDE](review/REVIEW-GUIDE.md).
 
 ## Licence and name
 
-Specification text is licensed under [CC BY 4.0](LICENSE-SPEC.txt); code, schemas and fixtures under the [Apache License 2.0](LICENSE). [NOTICE](NOTICE) says which applies where.
-
-OSIS is a project specification in draft status. It is not a ratified industry standard or an IETF RFC. It is unrelated to the Open Scripture Information Standard, which uses the same acronym.
+Specification text is [CC BY 4.0](LICENSE-SPEC.txt); code, schemas and fixtures are [Apache License 2.0](LICENSE). [NOTICE](NOTICE) says which applies where. Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md) and carry a Developer Certificate of Origin sign-off. OSIS here means the Open System Intent Specification; it is unrelated to the Open Scripture Information Standard.
